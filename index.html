@@ -151,7 +151,7 @@ body.gated .app,body.gated .tabbar{display:none}
 # / # XP|# / # XP|# / # XP
 # XP|# XP|# XP
 XP|XP|XP
-# XP to level #|#-darajagacha # XP|# XP до уровня #
+# XP to level #|Yana # XP, keyin #-daraja|# XP до уровня #
 XP to level #|#-darajagacha XP|XP до уровня #
 # days left|# kun qoldi|осталось дней: #
 # days overdue|# kun kechikdi|просрочено дней: #
@@ -1636,6 +1636,7 @@ const OS = { pages: {}, actions: {}, ui: {} };
     if (OS.route === 'admin' && !OS.cloud.isAdmin) OS.route = 'dashboard';
     view.innerHTML = OS.pages[OS.route]();
     ui.drawCharts();
+    view.querySelectorAll('div.heat').forEach(h => h.scrollLeft = h.scrollWidth); // newest weeks first
     if (sel) view.querySelector(sel)?.focus({ preventScroll: true });
     scrollTo(0, keep ? y : 0);
     unlocks();
