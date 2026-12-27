@@ -6,6 +6,7 @@
 <meta name="claude:search" content="A dark and gold personal discipline dashboard. Track daily habits, goals, study, reading, workouts, and money, run a focus timer, write a journal, and earn XP, streaks and achievements. Works in Uzbek, Russian and English.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#000;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--text:#fff;--dim:#a3a3ad;--gold:#c4940f;--gold2:#f6d365;--blue:#3987e5;--good:#3ecf8e;--bad:#ff6b6b;--chart:#141310;--r:18px}
 html[data-theme=light]{--bg:#f6f4ee;--card:rgba(255,255,255,.8);--card2:#ece9e1;--line:rgba(0,0,0,.1);--text:#17150f;--dim:#66625a;--gold:#96700a;--gold2:#b8890b;--blue:#2a78d6;--good:#138a55;--bad:#c93434;--chart:#fff}
@@ -556,6 +557,7 @@ Sign in to start|Boshlash uchun kiring|Войдите, чтобы начать
 Continue with Google|Google orqali kirish|Войти через Google
 Your habits, goals and journal are saved to your own private profile. The app admin can see your name, email, country and progress numbers, including habit names. Journal, notes and money stay visible only to you.|Odatlaringiz, maqsadlaringiz va kundaligingiz shaxsiy profilingizda saqlanadi. Admin ismingiz, emailingiz, davlatingiz va natijalaringizni (odat nomlari bilan) ko'radi. Kundalik, qaydlar va pul hisobi faqat sizga ko'rinadi.|Привычки, цели и дневник хранятся в вашем личном профиле. Администратор видит имя, почту, страну и показатели прогресса, включая названия привычек. Дневник, заметки и финансы видите только вы.
 Your consistency, without excuses.|Barqarorligingiz, bahonalarsiz.|Ваша регулярность без оправданий.
+Your data syncs to your Telegram account.|Ma'lumotlar Telegram hisobingizga saqlanadi.|Данные синхронизируются с аккаунтом Telegram.
 Your data syncs to your Google account.|Ma'lumotlar Google hisobingizga saqlanadi.|Данные синхронизируются с аккаунтом Google.
 Your data stays in this browser.|Ma'lumot shu brauzerda qoladi.|Данные остаются в этом браузере.
 days|kun|дней
@@ -786,6 +788,11 @@ const OS = { pages: {}, actions: {}, ui: {} };
   const C = window.LIFEOS_CONFIG || {};
   const cloud = OS.cloud = { enabled: !!C.firebase?.apiKey, user: null, profile: null, app: {}, isAdmin: false };
   if (!cloud.enabled) return;
+  // Inside Telegram: a random login is created once and kept in Telegram CloudStorage,
+  // so the same person gets the same account on every device, with no buttons and no server.
+  const tg = window.Telegram?.WebApp?.initData ? window.Telegram.WebApp : null;
+  const tgUser = tg?.initDataUnsafe?.user || {};
+  cloud.telegram = !!tg;
   const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   let db, auth, timer, failed = false, errorsSent = 0, lastBeat = 0, seconds = 0;
   const ref = uid => db.collection('users').doc(uid);
@@ -833,6 +840,27 @@ const OS = { pages: {}, actions: {}, ui: {} };
   };
   cloud.view = route => { const p = cloud.profile; if (p) (p.pageViews ||= {})[route] = (p.pageViews[route] || 0) + 1; };
 
+  const cloudGet = key => new Promise((ok, no) => tg.CloudStorage.getItem(key, (e, v) => e ? no(new Error(e)) : ok(v)));
+  const cloudSet = (key, value) => new Promise((ok, no) => tg.CloudStorage.setItem(key, value, e => e ? no(new Error(e)) : ok()));
+  const random = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+  async function telegramLogin() {
+    // A read error must stop here; creating a second account would hide the user's data.
+    const saved = await cloudGet('lifeos_login');
+    if (saved) return JSON.parse(saved);
+    const login = { email: `tg-${random().slice(0, 24)}@lifeos.app`, password: random() };
+    await cloudSet('lifeos_login', JSON.stringify(login));
+    return login;
+  }
+  async function telegramAuth(u) {
+    const login = await telegramLogin();
+    if (u && u.email === login.email) return enter(u);
+    try { await auth.signInWithEmailAndPassword(login.email, login.password); }
+    catch (e) {
+      if (!['auth/user-not-found', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(e.code)) throw e;
+      await auth.createUserWithEmailAndPassword(login.email, login.password);
+    }
+  }
+
   async function enter(u) {
     cloud.user = u;
     cloud.isAdmin = !!u.emailVerified && u.email.toLowerCase() === String(C.adminEmail).toLowerCase();
@@ -844,7 +872,10 @@ const OS = { pages: {}, actions: {}, ui: {} };
       visit.sessions = (p.sessions || 0) + (now - (p.lastSeen || 0) > 18e5 ? 1 : 0);
       await ref(u.uid).update(visit); Object.assign(p, visit);
     } else {
-      p = { ...visit, name: u.displayName || u.email.split('@')[0], email: u.email, username: u.email.split('@')[0], avatar: u.photoURL || '', country: country(), lang: OS.pref.lang, createdAt: now, sessions: 1, plan: 'free', status: 'active', xpBonus: 0, xp: 0, streak: 0, studyHours: 0, totalSec: 0, activeDays: [OS.date.today()], pageViews: {}, habitStats: [] };
+      const lang = String(tgUser.language_code || '').slice(0, 2);
+      if (['uz', 'ru', 'en'].includes(lang)) OS.setPref({ lang });
+      const tgName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ').slice(0, 60);
+      p = { ...visit, ...(tg ? { tgId: String(tgUser.id || '') } : {}), name: tgName || u.displayName || u.email.split('@')[0], email: u.email, username: tg ? String(tgUser.username || '') : u.email.split('@')[0], avatar: (tg ? tgUser.photo_url : u.photoURL) || '', country: country(), lang: OS.pref.lang, createdAt: now, sessions: 1, plan: 'free', status: 'active', xpBonus: 0, xp: 0, streak: 0, studyHours: 0, totalSec: 0, activeDays: [OS.date.today()], pageViews: {}, habitStats: [] };
       await ref(u.uid).set(p);
     }
     cloud.profile = p;
@@ -887,7 +918,9 @@ const OS = { pages: {}, actions: {}, ui: {} };
       firebase.initializeApp(C.firebase); auth = firebase.auth(); db = firebase.firestore();
       const cfg = await db.collection('config').doc('app').get().catch(() => null);
       if (cfg?.exists) cloud.app = cfg.data();
-      auth.onAuthStateChanged(u => u ? enter(u).catch(e => { console.error(e); gate('error', e.message); }) : gate('login'));
+      const fail = e => { console.error(e); gate('error', e.code || e.message); };
+      if (tg) { tg.ready(); tg.expand(); }
+      auth.onAuthStateChanged(u => tg ? telegramAuth(u).catch(fail) : u ? enter(u).catch(fail) : gate('login'));
     } catch (e) { gate('error', e.message); }
     setInterval(() => { if (!document.hidden && cloud.profile) { seconds += 60; if (Date.now() - lastBeat >= 24e4) beat(); } }, 60000);
     document.addEventListener('visibilitychange', async () => {
@@ -1335,9 +1368,9 @@ const OS = { pages: {}, actions: {}, ui: {} };
     const s = S().settings, backups = OS.backups();
     const sel = (k, label, opts) => `<label>${label}<select data-change="setting" data-key="${k}">${opts.map(([v, l]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
     const c = OS.cloud, p = c.profile;
-    const profile = !p ? '' : card('My profile', `<div class="row mb">${/^https:\/\//.test(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" width="48" height="48" referrerpolicy="no-referrer" style="border-radius:50%">` : ''}<div class="grow" data-raw><b>${esc(s.name)}</b><div class="small">${esc(p.email)}</div></div><span class="chip">${p.plan === 'premium' ? 'Premium' : 'Free'}</span></div>
-      <div class="form"><label>Username<input value="${esc(p.username)}" maxlength="40" data-change="profile" data-key="username"></label><label>Country code<input value="${esc(p.country)}" maxlength="2" data-change="profile" data-key="country"></label></div>${btn('Sign out', 'signout')}`, 'mb');
-    return head('Settings', c.enabled ? 'Your data syncs to your Google account.' : 'Your data stays in this browser.') + profile
+    const profile = !p ? '' : card('My profile', `<div class="row mb">${/^https:\/\//.test(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" width="48" height="48" referrerpolicy="no-referrer" style="border-radius:50%">` : ''}<div class="grow" data-raw><b>${esc(s.name)}</b><div class="small">${c.telegram ? 'Telegram' : esc(p.email)}</div></div><span class="chip">${p.plan === 'premium' ? 'Premium' : 'Free'}</span></div>
+      <div class="form"><label>Username<input value="${esc(p.username)}" maxlength="40" data-change="profile" data-key="username"></label><label>Country code<input value="${esc(p.country)}" maxlength="2" data-change="profile" data-key="country"></label></div>${c.telegram ? '' : btn('Sign out', 'signout')}`, 'mb');
+    return head('Settings', c.telegram ? 'Your data syncs to your Telegram account.' : c.enabled ? 'Your data syncs to your Google account.' : 'Your data stays in this browser.') + profile
     + `<div class="grid g2">${card('Preferences', `<div class="form"><label>Name<input value="${esc(s.name)}" data-change="setting" data-key="name"></label>${sel('theme', 'Appearance', [['dark', 'Dark mode'], ['light', 'Light mode']])}${sel('lang', 'Language', OS.languages())}${sel('currency', 'Currency', [['USD', 'USD'], ['UZS', 'UZS']])}<label>Streak needs (% of habits)<input type="number" min="1" max="100" value="${+s.threshold}" data-change="setting" data-key="threshold"></label></div>`)}
     ${card('Notifications', `<p class="small mb">Reminders appear while this page is open. System pop-ups also need browser permission.</p>${btn(s.notify ? 'Notifications on' : 'Turn on notifications', 'notifications', '', s.notify ? 'on' : 'primary')}`)}
     ${card('Export and import', `<p class="small mb">Export regularly. Clearing browser data erases everything.</p><div class="row mb">${btn('Export data', 'export', '', 'primary')}${btn('Copy as text', 'copy')}</div><label class="small">Import a backup file<input type="file" accept=".json,application/json" data-change="importFile"></label>`)}
@@ -1389,6 +1422,7 @@ const OS = { pages: {}, actions: {}, ui: {} };
     },
     export: async () => {
       const name = `life-os-${date.today()}.json`;
+      if (OS.cloud.telegram) return OS.actions.copy(); // Telegram blocks file downloads
       try {
         if (downloads) await downloads.save({ filename: name, data: exportText() });
         else if (inClaude) ui.toast('Downloads are not available in this view. Use "Copy as text".');
@@ -1447,7 +1481,7 @@ const OS = { pages: {}, actions: {}, ui: {} };
 
   const userRows = () => {
     const q = query.toLowerCase();
-    return list(data.users.filter(u => !q || `${u.name} ${u.email} ${u.username}`.toLowerCase().includes(q)), u => `${avatar(u)}<div class="grow" data-raw><b>${esc(u.name)}</b><div class="small">${esc(u.email)}</div></div><span class="chip">${u.plan === 'premium' ? 'Premium' : 'Free'}</span><span class="chip">${label(status(u))}</span>${btn('Manage', 'userOpen', `data-id="${esc(u.id)}"`, 'sm')}`, 'No users found.');
+    return list(data.users.filter(u => !q || `${u.name} ${u.email} ${u.username}`.toLowerCase().includes(q)), u => `${avatar(u)}<div class="grow" data-raw><b>${esc(u.name)}</b><div class="small">${u.tgId ? 'Telegram · ' + esc(u.username || u.tgId) : esc(u.email)}</div></div><span class="chip">${u.plan === 'premium' ? 'Premium' : 'Free'}</span><span class="chip">${label(status(u))}</span>${btn('Manage', 'userOpen', `data-id="${esc(u.id)}"`, 'sm')}`, 'No users found.');
   };
   const users = () => card('User management', `<input type="search" value="${esc(query)}" placeholder="Search by name or email" data-input="userSearch" aria-label="Search by name or email" class="mb"><div id="userRows">${userRows()}</div>`);
 
@@ -1564,7 +1598,7 @@ const OS = { pages: {}, actions: {}, ui: {} };
   function renderGate() {
     const { kind, extra } = OS.gate, [title, text] = GATES[kind];
     $('gate').innerHTML = `<div class="card center"><div class="brand" style="justify-content:center">${brand()}</div><h2>${title}</h2><p class="small mb">${text}</p>${extra ? `<p class="small mb" data-raw>${esc(extra)}</p>` : ''}
-      ${kind === 'login' ? btn('Continue with Google', 'signin', '', 'primary') : kind === 'error' ? btn('Try again', 'reload', '', 'primary') : kind === 'loading' ? '' : btn('Sign out', 'signout')}${switches()}</div>`;
+      ${kind === 'login' ? btn('Continue with Google', 'signin', '', 'primary') : kind === 'error' ? btn('Try again', 'reload', '', 'primary') : kind === 'loading' ? '' : OS.cloud.telegram ? '' : btn('Sign out', 'signout')}${switches()}</div>`;
   }
   const TABS = ['dashboard', 'habits', 'focus', 'statistics'];
   const $ = id => document.getElementById(id);
