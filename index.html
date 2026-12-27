@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2027 Life OS</title>
+<meta name="claude:search" content="A dark and gold personal discipline dashboard. Track daily habits, goals, study, reading, workouts, and money, run a focus timer, write a journal, and earn XP, streaks and achievements. Works in Uzbek, Russian and English.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#000;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.07);--line:rgba(255,255,255,.09);--text:#fff;--dim:#a3a3ad;--gold:#c4940f;--gold2:#f6d365;--blue:#3987e5;--good:#3ecf8e;--bad:#ff6b6b;--chart:#141310;--r:18px}
+html[data-theme=light]{--bg:#f6f4ee;--card:rgba(255,255,255,.8);--card2:#ece9e1;--line:rgba(0,0,0,.1);--text:#17150f;--dim:#66625a;--gold:#96700a;--gold2:#b8890b;--blue:#2a78d6;--good:#138a55;--bad:#c93434;--chart:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(600px 400px at 85% -5%,rgba(212,160,23,.18),transparent 70%),radial-gradient(500px 400px at 10% 100%,rgba(212,160,23,.08),transparent 70%)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);position:relative}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 12px;border-right:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:16px;padding:4px 8px 16px}
+.brand b{color:var(--gold2)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;color:var(--dim);text-decoration:none;font-weight:500;transition:.2s}
+.nav:hover{background:var(--card);color:var(--text)}
+.nav.on{background:linear-gradient(90deg,rgba(212,160,23,.22),transparent);color:var(--gold2)}
+.main{padding:28px clamp(14px,3vw,40px) 60px;max-width:1240px;width:100%;margin:0 auto}
+#view{animation:in .35s ease;outline:0}
+#view.still{animation:none}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:15px;font-weight:700;margin-bottom:12px}
+.sub{color:var(--dim)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);min-width:0;transition:border-color .25s}
+.card:hover{border-color:rgba(212,160,23,.35)}
+.mb{margin-bottom:14px}
+.stat{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.gold{color:var(--gold2)}
+.label{color:var(--dim);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.small{font-size:12px;color:var(--dim)}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;transition:transform .15s,background .2s}
+.btn:hover{border-color:var(--gold)}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;color:#171100}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.icon{padding:6px;background:transparent}
+.btn.on{border-color:var(--gold);color:var(--gold2)}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0;width:100%;color-scheme:dark}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{color-scheme:light}
+input:focus,select:focus,textarea:focus,.btn:focus-visible,.nav:focus-visible,.check:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+textarea{resize:vertical;min-height:72px}
+input[type=range]{accent-color:var(--gold);padding:0;background:none;border:0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;align-items:end}
+.form label{font-size:11px;color:var(--dim);display:grid;gap:3px}
+.form .wide{grid-column:1/-1}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.scroll{max-height:320px;overflow-y:auto}
+.empty{color:var(--dim);text-align:center;padding:18px;border:1px dashed var(--line);border-radius:12px}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--gold),var(--gold2));animation:grow .8s ease}
+@keyframes grow{from{width:0}}
+.ring{position:relative;width:112px;height:112px;margin:auto}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ring .v{stroke:var(--gold2);transition:stroke-dashoffset .6s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:800}
+.center{text-align:center}
+.habit{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.check{width:28px;height:28px;border-radius:9px;border:2px solid var(--dim);background:none;cursor:pointer;display:grid;place-items:center;color:transparent;transition:.2s}
+.check.on{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;color:#171100;animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.25)}}
+.done .name{color:var(--dim);text-decoration:line-through}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;background:var(--card2);font-size:11px;font-weight:600}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:1;min-width:52px;flex-direction:column;gap:0}
+.chart{width:100%;min-height:170px}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{fill:var(--dim);font-size:11px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--dim);margin-bottom:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+details summary{cursor:pointer;color:var(--dim);font-size:12px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;gap:3px;overflow-x:auto;padding-bottom:6px}
+.heat i,.month i{border-radius:3px;background:var(--card2)}
+.l1{background:rgba(212,160,23,.28)!important}.l2{background:rgba(212,160,23,.5)!important}.l3{background:rgba(212,160,23,.75)!important}.l4{background:var(--gold2)!important}
+.month{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.month i{font-style:normal;aspect-ratio:1;display:grid;place-items:center;font-size:11px}
+.month i.l3,.month i.l4{color:#171100}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal button{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;min-height:62px;padding:5px;text-align:left;font:inherit;cursor:pointer;overflow:hidden}
+.cal button.today{border-color:var(--gold)}
+.cal button.sel{background:rgba(212,160,23,.2)}
+.cal small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--gold2)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;overflow-x:auto}
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px}
+.kanban .item{display:block;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.badge{text-align:center;opacity:.45}
+.badge.got{opacity:1;border-color:var(--gold);box-shadow:0 0 30px rgba(212,160,23,.15)}
+.timer{font-size:clamp(56px,14vw,112px);font-weight:800;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.04em}
+body.deep .sidebar,body.deep .tabbar,body.deep #banner{display:none}
+body.deep .app{display:block}
+.blocked{opacity:.55;text-decoration:line-through}
+.quote{font-size:17px;font-weight:600;border-left:3px solid var(--gold);padding-left:14px}
+#tip{position:fixed;z-index:50;pointer-events:none;background:#1d1b16;color:#fff;border:1px solid var(--gold);border-radius:8px;padding:5px 9px;font-size:12px;opacity:0;transition:opacity .12s;white-space:nowrap}
+#toasts{position:fixed;right:14px;bottom:80px;z-index:60;display:grid;gap:8px}
+.toast{background:#1d1b16;color:#fff;border:1px solid var(--gold);border-radius:12px;padding:12px 16px;box-shadow:0 10px 40px #0009;animation:in .3s;max-width:300px}
+#modal .veil{position:fixed;inset:0;background:#000b;z-index:40;display:grid;place-items:center;padding:16px}
+#modal .card{background:var(--chart);width:min(520px,100%);max-height:85vh;overflow:auto}
+.tabbar{display:none}
+@media(max-width:860px){
+ .app{display:block}.sidebar{display:none}
+ .sidebar.open{display:block;position:fixed;inset:0 0 62px 0;height:auto;z-index:30;background:var(--bg)}
+ .main{padding-bottom:100px}
+ .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:31;background:var(--chart);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a,.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0;color:var(--dim);font:600 10px Inter,system-ui,sans-serif;text-decoration:none;background:none;border:0}
+ .tabbar .on{color:var(--gold2)}
+ .cal button{min-height:46px}.cal small{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.key{width:11px;height:11px;border-radius:3px;display:inline-block}
+.rings{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.rings{gap:8px}.rings .card{padding:12px 6px}.rings .ring{transform:scale(.8);margin:-11px auto}.head>div:last-child{text-align:left!important}}
+#gate{display:none}
+body.gated #gate{display:grid;place-items:center;min-height:100vh;padding:16px;position:relative}
+body.gated .app,body.gated .tabbar{display:none}
+#gate .card{width:min(420px,100%)}
+#gate .brand{font-size:20px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main"><div id="banner"></div><div id="view" tabindex="-1"></div></main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="gate"></div>
+<div id="modal"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="tip"></div>
+<script src="config.js"></script>
+<script>
+/* Translations. Each line: English|O'zbekcha|Русский. '#' stands for any number.
+   Text inside [data-raw] is user content and is never translated. */
+(() => {
+  const ROWS = String.raw`
+# / # XP|# / # XP|# / # XP
+# XP|# XP|# XP
+XP|XP|XP
+# XP to level #|#-darajagacha # XP|# XP до уровня #
+XP to level #|#-darajagacha XP|XP до уровня #
+# days left|# kun qoldi|осталось дней: #
+# days overdue|# kun kechikdi|просрочено дней: #
+No deadline|Muddat yo'q|Без срока
+# days until #.|# kun qoldi, #-yilgacha.|Осталось дней: #, до # года.
+# h focused today · # XP per minute|Bugun # soat diqqat · daqiqasiga # XP|Сегодня # ч фокуса · # XP за минуту
+# h logged|# soat yozilgan|записано # ч
+# h|# soat|# ч
+# km|# km|# км
+# min|# daq|# мин
+# of # done · +# XP each|# / # bajarildi · har biri +# XP|выполнено # из # · +# XP за каждую
+# of # unlocked|# / # ochildi|открыто # из #
+#% reached|#% bajarildi|достигнуто #%
++ task|+ vazifa|+ задача
+Task|Vazifa|Задача
+A reminder of what stays closed. It cannot actually block websites.|Nimalar yopiq turishini eslatadi. Saytlarni haqiqatda bloklay olmaydi.|Напоминание о том, что закрыто. Сайты на самом деле не блокируются.
+AI Learning|AI o'rganish|Изучение ИИ
+Achievements|Yutuqlar|Достижения
+Active|Faol|Активен
+Activity|Faoliyat|Дело
+Add|Qo'shish|Добавить
+Add a book first.|Avval kitob qo'shing.|Сначала добавьте книгу.
+Add a goal|Maqsad qo'shish|Добавить цель
+Add a habit|Odat qo'shish|Добавить привычку
+Add a mock test to get one|Ko'rish uchun mock test qo'shing|Добавьте пробный тест
+Add an expense to see categories.|Toifalarni ko'rish uchun xarajat qo'shing.|Добавьте расход, чтобы увидеть категории.
+Add event or deadline|Tadbir yoki muddat qo'shish|Добавить событие или срок
+Add the book you are reading.|O'qiyotgan kitobingizni qo'shing.|Добавьте книгу, которую читаете.
+Add transaction|Tranzaksiya qo'shish|Добавить операцию
+Add workout|Mashq qo'shish|Добавить тренировку
+Admin|Admin|Админ
+All amounts in USD|Barcha summalar USD da|Все суммы в USD
+All amounts in UZS|Barcha summalar so'mda|Все суммы в UZS
+Amount|Summa|Сумма
+Analytics|Analitika|Аналитика
+App settings|Sayt sozlamalari|Настройки сайта
+Appearance|Ko'rinish|Оформление
+Apply|Qo'llash|Применить
+Artificial Intelligence|Sun'iy intellekt|Искусственный интеллект
+Average session|O'rtacha seans|Средняя сессия
+Back up now|Hozir zaxiralash|Сделать копию
+Backup|Zaxira|Резервная копия
+Bad|Yomon|Плохо
+Ban|Bloklash|Заблокировать
+Unban|Blokdan chiqarish|Разблокировать
+Band prediction|Band bashorati|Прогноз балла
+Band progress|Band o'sishi|Прогресс балла
+Band ~#|Band ~#|Балл ~#
+Become Famous Content Creator|Mashhur kontent yaratuvchi bo'lish|Стать известным автором
+Body weight|Tana vazni|Вес тела
+Books|Kitoblar|Книги
+Book|Kitob|Книга
+Bronze|Bronza|Бронза
+Silver|Kumush|Серебро
+Gold|Oltin|Золото
+Diamond|Olmos|Алмаз
+Legend|Afsona|Легенда
+Browser|Brauzer|Браузер
+Build Successful Business|Muvaffaqiyatli biznes qurish|Построить успешный бизнес
+Calendar|Taqvim|Календарь
+Calisthenics|O'z vazni bilan|Калистеника
+Calories|Kaloriya|Калории
+Cardio|Kardio|Кардио
+Strength|Kuch|Силовая
+Stretching|Cho'zilish|Растяжка
+Sport|Sport|Спорт
+Running|Yugurish|Бег
+Category|Toifa|Категория
+Churn rate|Ketish darajasi|Отток
+Close|Yopish|Закрыть
+Cold Shower|Sovuq dush|Холодный душ
+Completion time|Bajarilgan vaqt|Время выполнения
+Computer|Kompyuter|Компьютер
+Phone|Telefon|Телефон
+Tablet|Planshet|Планшет
+Contact the admin if you think this is a mistake.|Xato deb o'ylasangiz, adminga yozing.|Если это ошибка, напишите администратору.
+Contribution graph, last # months|Faollik grafigi, oxirgi # oy|График активности за # месяцев
+Copy as text|Matn qilib nusxalash|Скопировать как текст
+Country|Davlat|Страна
+Country code|Davlat kodi|Код страны
+Created|Yaratilgan|Создан
+Currency|Valyuta|Валюта
+Current streak|Joriy seriya|Текущая серия
+Longest streak|Eng uzun seriya|Лучшая серия
+Daily|Kunlik|За день
+Weekly|Haftalik|За неделю
+Monthly|Oylik|За месяц
+Daily active users|Kunlik faol foydalanuvchilar|Активные за день
+Weekly active users|Haftalik faol foydalanuvchilar|Активные за неделю
+Monthly active users|Oylik faol foydalanuvchilar|Активные за месяц
+Daily consistency|Kunlik barqarorlik|Регулярность по дням
+Daily reflection|Kunlik xulosa|Итоги дня
+Daily reminder|Kunlik eslatma|Ежедневное напоминание
+Daily schedule|Kun tartibi|Распорядок дня
+Dark mode|Tungi mavzu|Тёмная тема
+Light mode|Kunduzgi mavzu|Светлая тема
+Theme|Mavzu|Тема
+Dashboard|Bosh sahifa|Главная
+Date|Sana|Дата
+Day streak: #|Kunlik seriya: #|Серия дней: #
+Day streak|Kunlik seriya|Серия дней
+Habits completed: #|Bajarilgan odatlar: #|Выполнено привычек: #
+Perfect days: #|Mukammal kunlar: #|Идеальные дни: #
+Study hours: #|O'qish soatlari: #|Часы учёбы: #
+Level reached: #|Erishilgan daraja: #|Достигнутый уровень: #
+Level reached|Erishilgan daraja|Достигнутый уровень
+Deadline|Muddat|Срок
+Deadline:|Muddat:|Срок:
+Deep Work|Chuqur ish|Глубокая работа
+Default theme|Standart mavzu|Тема по умолчанию
+Delete|O'chirish|Удалить
+Delete milestone|Bosqichni o'chirish|Удалить этап
+Delete habit|Odatni o'chirish|Удалить привычку
+Delete user|Foydalanuvchini o'chirish|Удалить пользователя
+Details|Batafsil|Подробнее
+Device|Qurilma|Устройство
+Distance|Masofa|Дистанция
+Done #|Bajarildi #|Выполнено #
+done|bajarildi|выполнено
+not done|bajarilmadi|не выполнено
+Done|Tayyor|Готово
+Reorder|Tartiblash|Изменить порядок
+Move up|Yuqoriga|Вверх
+Move down|Pastga|Вниз
+Done today is better than perfect next week.|Bugun bajarilgani keyingi haftadagi mukammaldan yaxshi.|Сделано сегодня лучше, чем идеально через неделю.
+Discipline is choosing what you want most over what you want now.|Intizom — hozirgi istakdan eng muhim istakni ustun qo'yish.|Дисциплина — выбрать главное вместо сиюминутного.
+Small steps every day beat big plans someday.|Har kungi kichik qadam qachondir qilinadigan katta rejadan kuchli.|Маленькие шаги каждый день лучше больших планов на потом.
+You do not need motivation to start. Start, and it follows.|Boshlash uchun motivatsiya shart emas. Boshlang, u keladi.|Не ждите мотивации. Начните, и она придёт.
+Miss once, fine. Never miss twice.|Bir marta o'tkazsangiz mayli. Ikki marta emas.|Пропустить раз можно. Дважды нельзя.
+Your future is built in the hours nobody is watching.|Kelajagingiz hech kim ko'rmayotgan soatlarda quriladi.|Будущее строится, когда никто не смотрит.
+Consistency turns ordinary effort into rare results.|Barqarorlik oddiy harakatni noyob natijaga aylantiradi.|Постоянство превращает обычный труд в редкий результат.
+Win the morning and the day gets easier.|Tongni yutsangiz, kun osonlashadi.|Выиграйте утро, и день станет легче.
+Be the person who keeps the promise.|Va'dasida turadigan inson bo'ling.|Будьте тем, кто держит слово.
+Drink enough Water|Yetarli suv ichish|Пить достаточно воды
+Edit|Tahrirlash|Изменить
+Email|Email|Эл. почта
+Erases all current data. A restore point is saved first.|Barcha ma'lumot o'chadi. Avval zaxira saqlanadi.|Все данные будут стёрты. Сначала сохранится копия.
+Errors|Xatolar|Ошибки
+Event|Tadbir|Событие
+Everyone sees it at the top of the app.|Hamma uni ilova tepasida ko'radi.|Все увидят это вверху приложения.
+Exercise|Badantarbiya|Зарядка
+Exercise type|Mashq turi|Вид тренировки
+Expense|Xarajat|Расход
+Expenses|Xarajatlar|Расходы
+Income|Daromad|Доход
+Export and import|Eksport va import|Экспорт и импорт
+Export data|Ma'lumotni eksport qilish|Экспорт данных
+Export regularly. Clearing browser data erases everything.|Muntazam eksport qiling. Brauzer tozalansa, hammasi o'chadi.|Регулярно делайте экспорт. Очистка браузера всё удалит.
+Finance|Moliya|Финансы
+Finished books|Tugatilgan kitoblar|Прочитанные книги
+Five honest minutes a day. +# XP.|Kuniga besh daqiqa halol fikr. +# XP.|Пять честных минут в день. +# XP.
+Focus|Diqqat|Фокус
+Focus, # days|Diqqat, # kun|Фокус за # дней
+Food, books…|Ovqat, kitob…|Еда, книги…
+For the night before|Quyidagi kundan oldingi tun:|Ночь перед датой:
+Free|Bepul|Бесплатный
+Premium|Premium|Премиум
+From|Manba|Источник
+Full focus view|To'liq diqqat rejimi|Полный фокус
+Exit full focus|To'liq rejimdan chiqish|Выйти из полного фокуса
+Games|O'yinlar|Игры
+General notes|Umumiy qaydlar|Общие заметки
+Give premium|Premium berish|Выдать премиум
+Remove premium|Premiumni olish|Убрать премиум
+Goal|Maqsad|Цель
+Goals|Maqsadlar|Цели
+Good|Yaxshi|Хорошо
+Great|Zo'r|Отлично
+Okay|O'rtacha|Нормально
+Low|Past|Низкий
+High|Yuqori|Высокий
+Medium|O'rta|Средний
+Good morning|Xayrli tong|Доброе утро
+Good afternoon|Xayrli kun|Добрый день
+Good evening|Xayrli kech|Добрый вечер
+Grammar|Grammatika|Грамматика
+Reading|Kitobxonlik|Чтение
+Listening|Tinglash|Аудирование
+Writing|Yozish|Письмо
+Speaking|Gapirish|Говорение
+Vocabulary|Lug'at|Словарный запас
+Habit completion, # days|Odatlar bajarilishi, # kun|Выполнение привычек за # дней
+Habit name|Odat nomi|Название привычки
+Habits|Odatlar|Привычки
+Habits completed|Bajarilgan odatlar|Выполнено привычек
+Habits done|Bajarilgan odatlar|Выполнено
+History|Tarix|История
+History, # weeks · best streak #|Tarix, # hafta · eng yaxshi seriya #|История за # недель · лучшая серия #
+No completions yet.|Hali bajarilmagan.|Пока не выполнялась.
+Hours|Soat|Часы
+Hours slept|Uyqu soati|Часы сна
+h slept|soat uxlandi|ч сна
+# h slept|# soat uxlandi|# ч сна
+ID|ID|ID
+IELTS|IELTS|IELTS
+IELTS #+|IELTS #+|IELTS #+
+IELTS Study|IELTS tayyorgarlik|Подготовка к IELTS
+Target: Band #+|Maqsad: Band #+|Цель: балл #+
+On target. Keep it stable.|Maqsaddasiz. Shunday ushlab turing.|Вы на цели. Держите уровень.
+# bands to go · from last # mock(s)|yana # band · oxirgi # mock bo'yicha|осталось # балла · по последним # тестам
+Import a backup file|Zaxira faylini yuklash|Загрузить копию
+Important|Muhim|Важное
+Important events and deadlines|Muhim tadbirlar va muddatlar|Важные события и сроки
+Journal|Kundalik|Дневник
+Language|Til|Язык
+Languages|Tillar|Языки
+Last # months|Oxirgi # oy|Последние # месяцев
+Last seen|Oxirgi kirgan vaqti|Был в сети
+Latest errors|Oxirgi xatolar|Последние ошибки
+Leaderboard|Reyting|Рейтинг
+Less|Kam|Меньше
+More|Ko'proq|Больше
+Level #|#-daraja|Уровень #
+Starter|Boshlovchi|Новичок
+Builder|Quruvchi|Строитель
+Grinder|Mehnatkash|Трудяга
+Disciplined|Intizomli|Дисциплинированный
+Elite|Elita|Элита
+Loading…|Yuklanmoqda…|Загрузка…
+Log a session|Seans yozish|Записать сессию
+Log it, then beat it.|Yozing, keyin undan o'zing.|Запишите и превзойдите.
+Log study|O'qishni yozish|Записать учёбу
+Logo (emoji or https link)|Logo (emoji yoki https havola)|Логотип (эмодзи или https-ссылка)
+MIT / Top University|MIT / Top universitet|MIT / топ-университет
+Programming|Dasturlash|Программирование
+Research|Tadqiqot|Исследования
+Maintenance mode|Texnik ishlar rejimi|Режим обслуживания
+Manage|Boshqarish|Управлять
+Message|Xabar|Сообщение
+Minutes|Daqiqa|Минуты
+Minutes in app|Ilovada daqiqa|Минут в приложении
+Mistakes|Xatolarim|Ошибки
+Mock tests|Mock testlar|Пробные тесты
+Mon|Du|Пн
+Tue|Se|Вт
+Wed|Cho|Ср
+Thu|Pa|Чт
+Fri|Ju|Пт
+Sat|Sha|Сб
+Sun|Ya|Вс
+Monthly heatmap|Oylik xarita|Карта месяца
+Mood|Kayfiyat|Настроение
+Mood, # days (#–#)|Kayfiyat, # kun (#–#)|Настроение за # дней (#–#)
+Most completed habits|Eng ko'p bajariladigan odatlar|Чаще всего выполняют
+Most popular pages|Eng mashhur sahifalar|Популярные страницы
+Most skipped habits|Eng ko'p tashlanadigan odatlar|Чаще всего пропускают
+My profile|Profilim|Мой профиль
+Name|Ism|Имя
+Username|Foydalanuvchi nomi|Имя пользователя
+New milestone|Yangi bosqich|Новый этап
+New today|Bugun qo'shilganlar|Новые сегодня
+New words|Yangi so'zlar|Новые слова
+Next month|Keyingi oy|Следующий месяц
+Previous month|Oldingi oy|Предыдущий месяц
+No backups yet.|Hali zaxira yo'q.|Копий пока нет.
+No data yet.|Hali ma'lumot yo'q.|Данных пока нет.
+No data yet. It appears here as you log it.|Hali ma'lumot yo'q. Yozganingiz sari shu yerda chiqadi.|Данных пока нет. Они появятся по мере записи.
+No entries yet.|Hali yozuv yo'q.|Записей пока нет.
+No errors recorded.|Xato qayd etilmagan.|Ошибок нет.
+No mock tests yet.|Hali mock test yo'q.|Пробных тестов пока нет.
+No revenue recorded.|Daromad yozilmagan.|Доход не записан.
+No schedule yet.|Hali jadval yo'q.|Расписания пока нет.
+No study logged yet.|Hali o'qish yozilmagan.|Учёба пока не записана.
+No transactions yet.|Hali tranzaksiya yo'q.|Операций пока нет.
+No words logged yet.|Hali so'z yozilmagan.|Слова пока не записаны.
+No workouts yet.|Hali mashq yo'q.|Тренировок пока нет.
+No users yet.|Hali foydalanuvchi yo'q.|Пользователей пока нет.
+No users found.|Foydalanuvchi topilmadi.|Никого не найдено.
+Note|Izoh|Заметка
+Note for this day (tick the habit first)|Shu kun uchun izoh (avval odatni belgilang)|Заметка за день (сначала отметьте привычку)
+Nothing coming up.|Yaqin orada hech narsa yo'q.|Ничего не запланировано.
+Nothing on this day.|Bu kunda hech narsa yo'q.|В этот день ничего нет.
+Notifications|Bildirishnomalar|Уведомления
+Notifications sent|Yuborilgan bildirishnomalar|Отправлено уведомлений
+Turn on notifications|Bildirishnomalarni yoqish|Включить уведомления
+Notifications on|Bildirishnomalar yoqilgan|Уведомления включены
+Off|O'chiq|Выкл.
+On|Yoqiq|Вкл.
+Online now|Hozir online|Сейчас онлайн
+Open|Ochish|Открыть
+Blocked|Yopiq|Закрыто
+Video feeds|Video lentalar|Видеоленты
+Other|Boshqa|Другое
+Overall|Umumiy|Общий
+Overview|Umumiy ko'rinish|Обзор
+Pages|Sahifalar|Страницы
+Pages add up.|Sahifalar yig'iladi.|Страницы накапливаются.
+Pages read|O'qilgan sahifalar|Прочитано страниц
+Pages, # days|Sahifalar, # kun|Страницы за # дней
+Total pages|Jami sahifa|Всего страниц
+Past entries|Oldingi yozuvlar|Прошлые записи
+Payments are not connected. Add money you received by hand.|To'lov ulanmagan. Olgan pulingizni qo'lda kiriting.|Оплата не подключена. Вносите доход вручную.
+Perfect days|Mukammal kunlar|Идеальные дни
+Plan|Tarif|Тариф
+Plan the week before it plans you.|Haftani u sizni boshqarmasidan oldin rejalang.|Планируйте неделю, пока она не спланировала вас.
+Pomodoro|Pomodoro|Помодоро
+Timer|Taymer|Таймер
+Short break|Qisqa tanaffus|Короткий перерыв
+Start timer|Taymerni boshlash|Запустить таймер
+Pause|Pauza|Пауза
+Resume|Davom etish|Продолжить
+Finish and save|Tugatib saqlash|Завершить и сохранить
+Discard|Bekor qilish|Отменить
+Working on|Nima ustida|Над чем
+Website blocker (visual only)|Sayt bloklagich (faqat ko'rinish)|Блокировщик (только визуально)
+Pray (Fajr)|Bomdod namozi|Утренний намаз (Фаджр)
+Read Book|Kitob o'qish|Читать книгу
+Rubik Cube Practice|Rubik kubigi mashqi|Кубик Рубика
+Sleep before #|# gacha uxlash|Лечь спать до #
+Wake up at #|# da uyg'onish|Подъём в #
+Preferences|Afzalliklar|Предпочтения
+Premium users|Premium obunachilar|Премиум-пользователи
+Priority|Muhimlik|Приоритет
+Progress moves when you finish milestones (+# XP each).|Bosqichlarni tugatsangiz progress o'sadi (har biri +# XP).|Прогресс растёт с этапами (+# XP за каждый).
+Quote|Iqtibos|Цитата
+Quotes|Iqtiboslar|Цитаты
+Save lines worth keeping.|Esda qoladigan jumlalarni saqlang.|Сохраняйте ценные строки.
+Reading time|O'qish vaqti|Время чтения
+Recorded revenue|Yozilgan daromad|Записанный доход
+Refresh|Yangilash|Обновить
+Reminder|Eslatma|Напоминание
+Reminder #|Eslatma #|Напоминание #
+Reminders appear while this page is open. System pop-ups also need browser permission.|Eslatmalar sahifa ochiq bo'lganda chiqadi. Tizim bildirishnomasi uchun brauzer ruxsati ham kerak.|Напоминания работают, пока страница открыта. Для системных нужно разрешение браузера.
+Reps|Takror|Повторы
+Sets|Yondashuv|Подходы
+Running (km)|Yugurish (km)|Бег (км)
+Running, # days|Yugurish, # kun|Бег за # дней
+Weight|Vazn|Вес
+Weight (kg)|Vazn (kg)|Вес (кг)
+Weight progress|Vazn o'zgarishi|Динамика веса
+Total running|Jami yugurish|Всего пробежано
+Workout|Mashq|Тренировки
+Workouts|Mashqlar|Тренировок
+Reset|Tozalash|Сброс
+Reset data|Ma'lumotni tozalash|Очистить данные
+Reset everything|Hammasini tozalash|Сбросить всё
+Restore|Tiklash|Восстановить
+Retention|Qaytib kelish|Удержание
+Revenue|Daromad|Выручка
+Save|Saqlash|Сохранить
+Savings|Jamg'arma|Накопления
+Savings goal|Jamg'arma maqsadi|Цель накоплений
+Search by name or email|Ism yoki email bo'yicha qidirish|Поиск по имени или почте
+Send|Yuborish|Отправить
+Send a notification|Bildirishnoma yuborish|Отправить уведомление
+Settings|Sozlamalar|Настройки
+Sign out|Chiqish|Выйти
+Sign-ups, # days|Ro'yxatdan o'tishlar, # kun|Регистрации за # дней
+Skill|Ko'nikma|Навык
+Sleep|Uyqu|Сон
+Sleep log|Uyqu yozuvi|Дневник сна
+Went to bed|Yotgan vaqt|Лёг спать
+Woke up|Uyg'ongan vaqt|Проснулся
+Statistics|Statistika|Статистика
+Status|Holat|Статус
+Banned|Bloklangan|Заблокирован
+Suspended|To'xtatilgan|Приостановлен
+Suspend # days|# kunga to'xtatish|Приостановить на # дней
+Unsuspend|To'xtatishni bekor qilish|Возобновить
+Streak|Seriya|Серия
+Streak needs (% of habits)|Seriya uchun kerak (odatlar %)|Для серии нужно (% привычек)
+Streak, # days|Seriya, # kun|Серия за # дней
+Study hours|O'qish soatlari|Часы учёбы
+The one thing that matters today|Bugungi eng muhim bitta ish|Одно главное дело на сегодня
+Today's focus|Bugungi asosiy ish|Фокус дня
+Today's habits|Bugungi odatlar|Привычки на сегодня
+Yesterday you planned:|Kecha rejalagansiz:|Вчера вы запланировали:
+You have no habits yet. Add your first one.|Hali odatingiz yo'q. Birinchisini qo'shing.|Привычек пока нет. Добавьте первую.
+Time|Vaqt|Время
+Title|Nomi|Название
+Tomorrow plan|Ertangi reja|План на завтра
+Top XP|XP bo'yicha top|Топ по XP
+Top streak|Seriya bo'yicha top|Топ по серии
+Top study hours|O'qish soati bo'yicha top|Топ по часам учёбы
+Total users|Jami foydalanuvchilar|Всего пользователей
+Type|Turi|Тип
+Unlocked|Ochilgan|Открыто
+Up to # restore points, kept in this browser.|# tagacha nusxa, shu brauzerda saqlanadi.|До # копий, хранятся в этом браузере.
+Use starter schedule|Tayyor jadvalni qo'yish|Взять готовое расписание
+User management|Foydalanuvchilarni boshqarish|Управление пользователями
+Users|Foydalanuvchilar|Пользователи
+Users by country|Davlatlar bo'yicha|По странам
+Unknown|Noma'lum|Неизвестно
+View as table|Jadval ko'rinishida|Показать таблицей
+Visits|Tashriflar|Визиты
+Website name|Sayt nomi|Название сайта
+Weekly growth|Haftalik o'sish|Рост за неделю
+Weekly planner|Haftalik reja|План на неделю
+What I learned|Nima o'rgandim|Что я узнал
+Where money goes|Pul qayerga ketyapti|Куда уходят деньги
+Words learned|O'rganilgan so'zlar|Выучено слов
+XP (use minus to remove)|XP (ayirish uchun minus)|XP (минус — списать)
+XP bonus|Qo'shilgan XP|Бонусные XP
+XP: habit # · focus minute # · journal day # · milestone # · finished book #|XP: odat # · diqqat daqiqasi # · kundalik # · bosqich # · tugatilgan kitob #|XP: привычка # · минута фокуса # · запись # · этап # · книга #
+Your account is blocked|Hisobingiz bloklangan|Ваш аккаунт заблокирован
+Your account is suspended|Hisobingiz vaqtincha to'xtatilgan|Ваш аккаунт приостановлен
+We are updating the app|Ilova yangilanmoqda|Приложение обновляется
+Please come back a little later.|Birozdan keyin qayting.|Зайдите чуть позже.
+Something went wrong|Xatolik yuz berdi|Что-то пошло не так
+Check your internet connection and try again.|Internetni tekshirib, qayta urinib ko'ring.|Проверьте интернет и попробуйте снова.
+Try again|Qayta urinish|Повторить
+Sign in to start|Boshlash uchun kiring|Войдите, чтобы начать
+Continue with Google|Google orqali kirish|Войти через Google
+Your habits, goals and journal are saved to your own private profile. The app admin can see your name, email, country and progress numbers, including habit names. Journal, notes and money stay visible only to you.|Odatlaringiz, maqsadlaringiz va kundaligingiz shaxsiy profilingizda saqlanadi. Admin ismingiz, emailingiz, davlatingiz va natijalaringizni (odat nomlari bilan) ko'radi. Kundalik, qaydlar va pul hisobi faqat sizga ko'rinadi.|Привычки, цели и дневник хранятся в вашем личном профиле. Администратор видит имя, почту, страну и показатели прогресса, включая названия привычек. Дневник, заметки и финансы видите только вы.
+Your consistency, without excuses.|Barqarorligingiz, bahonalarsiz.|Ваша регулярность без оправданий.
+Your data syncs to your Google account.|Ma'lumotlar Google hisobingizga saqlanadi.|Данные синхронизируются с аккаунтом Google.
+Your data stays in this browser.|Ma'lumot shu brauzerda qoladi.|Данные остаются в этом браузере.
+days|kun|дней
+days · #%+ counts|kun · #%+ hisoblanadi|дней · засчитывается от #%
+joined over # days ago, gone for # days|# kundan oldin qo'shilib, # kun kirmagan|пришли более # дней назад, не заходят # дней
+joined over # days ago, still active this week|# kundan oldin qo'shilib, shu hafta faol|пришли более # дней назад и активны на этой неделе
+logs + IELTS focus sessions|yozuvlar + IELTS diqqat seanslari|записи + фокус по IELTS
+Yes, continue|Ha, davom etish|Да, продолжить
+Delete this habit and its history?|Bu odat va tarixi o'chirilsinmi?|Удалить привычку и её историю?
+Delete this item?|O'chirilsinmi?|Удалить?
+Erase all current data?|Barcha ma'lumot o'chirilsinmi?|Стереть все данные?
+Erase this user's habits and records?|Bu foydalanuvchi ma'lumotlari o'chirilsinmi?|Стереть данные пользователя?
+Delete this user and their data?|Foydalanuvchi va ma'lumotlari o'chirilsinmi?|Удалить пользователя и его данные?
+Replace current data with this backup?|Joriy ma'lumot shu nusxa bilan almashtirilsinmi?|Заменить данные этой копией?
+Saved.|Saqlandi.|Сохранено.
+Journal saved.|Kundalik saqlandi.|Запись сохранена.
+Write something first.|Avval biror narsa yozing.|Сначала напишите что-нибудь.
+Enter both times.|Ikkala vaqtni kiriting.|Укажите оба времени.
+Enter the hours.|Soatni kiriting.|Укажите часы.
+Enter a word count.|So'z sonini kiriting.|Укажите число слов.
+Enter a number.|Son kiriting.|Введите число.
+Enter an amount.|Summani kiriting.|Укажите сумму.
+Enter the total pages.|Jami sahifani kiriting.|Укажите число страниц.
+Enter pages or minutes.|Sahifa yoki daqiqa kiriting.|Укажите страницы или минуты.
+That book is already listed.|Bu kitob allaqachon bor.|Эта книга уже есть.
+Each band must be #–# in half steps.|Har bir band #–# orasida, yarim qadam bilan bo'lsin.|Каждый балл от # до # с шагом в половину.
+Session complete. Take a breath.|Seans tugadi. Nafas rostlang.|Сессия завершена. Передохните.
+Focus session complete|Diqqat seansi tugadi|Сессия фокуса завершена
+Could not sync. Your changes are saved on this device.|Sinxronlanmadi. O'zgarishlar shu qurilmada saqlandi.|Не удалось синхронизировать. Изменения сохранены на устройстве.
+That is not a Life OS backup.|Bu Life OS zaxirasi emas.|Это не копия Life OS.
+Could not read that file.|Faylni o'qib bo'lmadi.|Не удалось прочитать файл.
+Backup saved.|Zaxira saqlandi.|Копия сохранена.
+Export was cancelled or failed.|Eksport bekor qilindi yoki amalga oshmadi.|Экспорт отменён или не удался.
+You cannot block yourself.|O'zingizni bloklay olmaysiz.|Нельзя заблокировать себя.
+You cannot delete yourself.|O'zingizni o'chira olmaysiz.|Нельзя удалить себя.
+Keep at least one language.|Kamida bitta til qolsin.|Оставьте хотя бы один язык.
+Could not load. Check the Firestore rules and your admin email.|Yuklanmadi. Firestore qoidalari va admin emailini tekshiring.|Не загрузилось. Проверьте правила Firestore и почту админа.
+`;
+  const MAP = new Map(ROWS.split('\n').filter(Boolean).map(r => { const [en, uz, ru] = r.split('|'); return [en, { uz, ru }]; }));
+  const NUM = /\d+(?:[.,:]\d+)*/g;
+  const translate = (s, lang) => {
+    const key = s.trim();
+    if (!key) return s;
+    let hit = MAP.get(key)?.[lang];
+    if (!hit) {
+      const nums = key.match(NUM);
+      if (nums) { let i = 0; const h = MAP.get(key.replace(NUM, '#'))?.[lang]; if (h) hit = h.replace(/#/g, () => nums[i++]); }
+    }
+    return hit ? s.replace(key, () => hit) : s;
+  };
+  const walk = (node, lang) => {
+    if (node.nodeType === 3) { if (!node.parentElement?.closest('[data-raw],textarea,script,style')) { const v = translate(node.nodeValue, lang); if (v !== node.nodeValue) node.nodeValue = v; } return; }
+    if (node.nodeType !== 1 || node.matches('script,style')) return;
+    for (const a of ['placeholder', 'aria-label', 'title']) if (node.hasAttribute(a) && !node.closest('[data-raw]')) node.setAttribute(a, translate(node.getAttribute(a), lang));
+    // Options submit their English value even when the label is translated.
+    if (node.tagName === 'OPTION' && !node.hasAttribute('value')) node.setAttribute('value', node.textContent);
+    node.childNodes.forEach(c => walk(c, lang));
+  };
+  new MutationObserver(list => {
+    const lang = document.documentElement.lang;
+    if (lang !== 'en') list.forEach(m => m.addedNodes.forEach(n => walk(n, lang)));
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.LifeI18n = { translate, has: key => MAP.has(key) };
+})();
+</script>
+<script>
+/* Core: namespace, storage, dates, habit maths, XP, achievements, translations. */
+const OS = { pages: {}, actions: {}, ui: {} };
+
+(() => {
+  const LEGACY = 'lifeos2027', DEMO = 'lifeos2027_demo';
+  const online = !!window.LIFEOS_CONFIG?.firebase?.apiKey;
+  let KEY = online ? 'lifeos2027_guest' : LEGACY;
+  const mem = {};
+  const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return mem[k] || null; } };
+  const write = (k, v) => { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+  const HABITS = [
+    ['wake','Wake up at 4:30','04:30'],['fajr','Pray (Fajr)',''],['exercise','Exercise',''],['shower','Cold Shower',''],
+    ['book','Read Book',''],['ielts','IELTS Study',''],['ai','AI Learning',''],
+    ['vocab','Vocabulary',''],['cube','Rubik Cube Practice',''],
+    ['water','Drink enough Water',''],['sleep','Sleep before 22:30','22:00']
+  ];
+  const GOALS = ['IELTS 8+','MIT / Top University','Programming','Artificial Intelligence','Research','Build Successful Business','Become Famous Content Creator'];
+
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const parse = s => new Date(s + 'T12:00:00');
+  const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+  const today = () => iso(new Date());
+  const weekStart = s => add(s, -((parse(s).getDay() + 6) % 7));
+  const lastDays = n => Array.from({ length: n }, (_, i) => add(today(), i - n + 1));
+  OS.date = { iso, parse, add, today, weekStart, lastDays };
+  OS.uid = uid;
+
+  // Language and theme chosen before sign-in.
+  OS.pref = { lang: (navigator.language || 'en').slice(0, 2), theme: 'dark', ...read('lifeos_pref') };
+  if (!['uz', 'ru', 'en'].includes(OS.pref.lang)) OS.pref.lang = 'en';
+  OS.setPref = p => { Object.assign(OS.pref, p); write('lifeos_pref', OS.pref); };
+  OS.isOwner = !online; // the owner starts with the personal habits and goals; others start empty
+  OS.bonus = 0;
+
+  const fresh = (owner = OS.isOwner) => ({
+    v: 1, created: today(),
+    settings: { name: owner ? 'Hosilbek' : '', theme: OS.pref.theme, lang: OS.pref.lang, notify: false, threshold: 70, currency: 'USD', savingsGoal: 1000 },
+    habits: (owner ? HABITS : []).map(([id, name, reminder]) => ({ id, name, reminder, note: '' })),
+    log: {},          // log[date][habitId] = { t: 'HH:MM', note }
+    sleep: {}, journal: {}, focus: {}, // focus[date] = today's focus text
+    goals: (owner ? GOALS : []).map((title, i) => ({ id: uid() + i, title, deadline: '2027-12-31', priority: i < 2 ? 'High' : 'Medium', milestones: [] })),
+    ielts: [], mocks: [], words: [],
+    workouts: [], books: [], reading: [], quotes: [],
+    money: [], events: [], schedule: [], plan: [], sessions: [], seen: [], timer: null
+  });
+  const REMOVED = ['code', 'research', 'youtube']; // also dropped from already saved data
+  const merge = s => { const f = fresh(), m = { ...f, ...s, settings: { ...f.settings, ...s.settings } }; m.habits = m.habits.filter(h => !REMOVED.includes(h.id)); return m; };
+
+  OS.demo = !online && !!read(DEMO);
+  OS.state = merge(read(OS.demo ? DEMO : KEY) || {});
+  let last = '';
+  OS.useUser = (uid, owner, name, remote, resetAt, theme) => {
+    OS.isOwner = owner; OS.demo = false; KEY = LEGACY + '_u_' + uid; last = '';
+    let local = read(KEY);
+    if (local && resetAt && (local.updated || 0) < resetAt) local = null;
+    let pick = [local, remote].filter(Boolean).sort((a, b) => (b.updated || 0) - (a.updated || 0))[0];
+    if (!pick && owner) pick = read(LEGACY); // bring over what the owner tracked before sign-in existed
+    OS.state = merge(pick || {});
+    if (!pick) { OS.state.settings.name = name; if (theme) OS.state.settings.theme = theme; }
+  };
+  let warned = false;
+  OS.save = () => {
+    const body = JSON.stringify({ ...OS.state, updated: 0 });
+    if (body === last) return;
+    if (last || !OS.state.updated) OS.state.updated = Date.now();
+    last = body;
+    if (!write(OS.demo ? DEMO : KEY, OS.state) && !warned) { warned = true; OS.ui.toast?.('This browser is blocking storage. Your changes will be lost on reload.'); }
+    OS.cloud?.queue?.();
+  };
+  OS.replace = s => { OS.state = merge(s); OS.save(); };
+  OS.isValid = s => s && s.v === 1 && Array.isArray(s.habits) && s.log && typeof s.log === 'object';
+  OS.backups = () => read(KEY + '_backups') || [];
+  OS.backup = () => { if (OS.demo) return false; return write(KEY + '_backups', [{ at: new Date().toISOString(), data: OS.state }, ...OS.backups()].slice(0, 5)); };
+  OS.reset = () => { const name = OS.state.settings.name; OS.backup(); OS.replace(fresh()); OS.state.settings.name = name; OS.save(); };
+
+  /* ---------- habit maths ---------- */
+  const S = () => OS.state;
+  const count = d => S().habits.filter(h => S().log[d]?.[h.id]).length;
+  const pct = d => S().habits.length ? Math.round(count(d) / S().habits.length * 100) : 0;
+  const firstDay = () => [S().created, ...Object.keys(S().log).filter(d => count(d))].sort()[0];
+  const range = (from, to) => { const a = []; for (let d = from; d <= to; d = add(d, 1)) a.push(d); return a; };
+  const period = from => {
+    const start = from > firstDay() ? from : firstDay();
+    const days = range(start, today());
+    return days.length ? Math.round(days.reduce((s, d) => s + pct(d), 0) / days.length) : 0;
+  };
+  // Current run ends today, or yesterday while today is still open.
+  const run = ok => {
+    let longest = 0, cur = 0;
+    for (const d of range(firstDay(), today())) {
+      if (ok(d)) longest = Math.max(longest, ++cur); else if (d !== today()) cur = 0;
+    }
+    return { current: cur, longest };
+  };
+  OS.stats = {
+    count, pct, firstDay, range,
+    daily: () => pct(today()),
+    weekly: () => period(weekStart(today())),
+    monthly: () => period(today().slice(0, 8) + '01'),
+    streak: () => run(d => count(d) > 0 && pct(d) >= S().settings.threshold),
+    habitStreak: id => run(d => !!S().log[d]?.[id]),
+    totalDone: () => Object.keys(S().log).reduce((s, d) => s + count(d), 0),
+    perfectDays: () => Object.keys(S().log).filter(d => pct(d) === 100).length,
+    // Study hours = manual logs + focus sessions in that category.
+    focusHours: (cat, day) => S().sessions.filter(x => (!cat || x.cat === cat) && (!day || x.date === day)).reduce((s, x) => s + x.min / 60, 0),
+    ieltsHours: () => S().ielts.reduce((s, x) => s + +x.hours, 0) + OS.stats.focusHours('IELTS'),
+    studyOn: d => S().ielts.filter(x => x.date === d).reduce((s, x) => s + +x.hours, 0) + OS.stats.focusHours(null, d),
+    studyTotal: () => OS.stats.ieltsHours() + S().sessions.filter(x => x.cat !== 'IELTS').reduce((s, x) => s + x.min / 60, 0)
+  };
+
+  /* ---------- XP (always derived from data, so unchecking removes it) ---------- */
+  OS.xp = () => {
+    const total = OS.stats.totalDone() * 10
+      + Math.floor(S().sessions.reduce((s, x) => s + x.min, 0))
+      + Object.keys(S().journal).length * 20
+      + S().goals.reduce((s, g) => s + g.milestones.filter(m => m.done).length, 0) * 50
+      + S().books.filter(b => +b.page >= +b.pages).length * 100;
+    const sum = Math.max(0, total + OS.bonus);
+    let level = 1; while (sum >= 50 * level * (level + 1)) level++;
+    const floor = 50 * level * (level - 1), need = level * 100;
+    const title = ['Starter','Builder','Grinder','Disciplined','Elite','Legend'][Math.min(5, Math.floor(level / 5))];
+    return { total: sum, level, into: sum - floor, need, title };
+  };
+
+  /* ---------- achievements ---------- */
+  OS.TIERS = [['Bronze','#c8875a'],['Silver','#c9ccd6'],['Gold','#f6d365'],['Diamond','#7fd8ff'],['Legend','#c79bff']];
+  const TRACKS = [
+    ['streak','Day streak', () => OS.stats.streak().longest, [3,7,30,100,365]],
+    ['habits','Habits completed', () => OS.stats.totalDone(), [10,100,500,1500,4000]],
+    ['perfect','Perfect days', () => OS.stats.perfectDays(), [1,7,30,100,300]],
+    ['study','Study hours', () => Math.floor(OS.stats.studyTotal()), [10,50,200,500,1000]],
+    ['level','Level reached', () => OS.xp().level, [3,7,15,25,40]]
+  ];
+  OS.achievements = () => TRACKS.flatMap(([key, label, fn, marks]) => { const val = fn(); return marks.map((m, i) => ({ id: key + i, label, goal: m, val, tier: i, got: val >= m })); });
+
+  OS.t = s => s; // translation happens on the page itself, see i18n.js
+  OS.locale = () => ({ uz: 'uz-UZ', ru: 'ru-RU' })[OS.gate ? OS.pref.lang : OS.state.settings.lang] || 'en-GB';
+
+  /* ---------- demo data (stored separately, never touches real data) ---------- */
+  OS.startDemo = () => {
+    const d = fresh(true); d.settings = { ...OS.state.settings }; d.created = add(today(), -90);
+    let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    lastDays(91).forEach((day, i) => {
+      d.log[day] = {};
+      d.habits.forEach(h => { if (rnd() < .5 + i / 230) d.log[day][h.id] = { t: '07:00', note: '' }; });
+      d.sleep[day] = { bed: '22:30', wake: '05:00', hours: +(6 + rnd() * 2.5).toFixed(1) };
+      if (i % 2) d.sessions.push({ date: day, min: 25 + Math.round(rnd() * 90), cat: ['IELTS','Reading','Other'][i % 3] });
+    });
+    d.mocks = [[-60,6,6,5.5,6],[-30,7,6.5,6,6.5],[-3,7.5,7,6.5,7]].map(([n,l,rd,w,s]) => ({ id: uid(), date: add(today(), n), l, r: rd, w, s }));
+    d.money = [-3,-2,-1,0].flatMap(n => { const m = new Date(); m.setDate(1); m.setMonth(m.getMonth() + n); const date = iso(m); return [{ id: uid(), date, type: 'Income', cat: 'Work', amount: 250 + (n + 3) * 90 }, { id: uid(), date, type: 'Expense', cat: 'Study', amount: 120 + rnd() * 80 | 0 }]; });
+    d.goals.forEach((g, i) => g.milestones = [1,2,3,4].map(n => ({ id: uid() + n, text: 'Sample milestone ' + n, done: n <= (i % 4) + 1 })));
+    OS.demo = true; OS.state = d; d.seen = OS.achievements().filter(a => a.got).map(a => a.id); write(DEMO, d);
+  };
+  OS.endDemo = () => { try { localStorage.removeItem(DEMO); } catch {} delete mem[DEMO]; OS.demo = false; last = ''; OS.state = merge(read(KEY) || {}); };
+})();
+</script>
+<script>
+/* Cloud: Google sign-in, profiles, sync. Without config.js values the app stays local. */
+(() => {
+  const C = window.LIFEOS_CONFIG || {};
+  const cloud = OS.cloud = { enabled: !!C.firebase?.apiKey, user: null, profile: null, app: {}, isAdmin: false };
+  if (!cloud.enabled) return;
+  const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  let db, auth, timer, failed = false, errorsSent = 0, lastBeat = 0, seconds = 0;
+  const ref = uid => db.collection('users').doc(uid);
+  const stateRef = uid => ref(uid).collection('private').doc('state');
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const gate = (kind, extra) => { OS.gate = { kind, extra }; OS.render(); };
+
+  const device = () => /iPad|Tablet/i.test(navigator.userAgent) ? 'Tablet' : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? 'Phone' : 'Computer';
+  const browser = () => { const u = navigator.userAgent; return /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Other'; };
+  const country = () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const map = { 'Asia/Tashkent': 'UZ', 'Asia/Samarkand': 'UZ', 'Asia/Almaty': 'KZ', 'Asia/Bishkek': 'KG', 'Asia/Dushanbe': 'TJ', 'Asia/Ashgabat': 'TM', 'Europe/Moscow': 'RU', 'Europe/Istanbul': 'TR', 'Europe/London': 'GB', 'America/New_York': 'US', 'America/Los_Angeles': 'US', 'Europe/Berlin': 'DE', 'Asia/Seoul': 'KR', 'Asia/Dubai': 'AE' };
+    return map[zone] || (navigator.language.split('-')[1] || '').toUpperCase();
+  };
+
+  // The public numbers the admin panel and leaderboard need. No notes, journal or money.
+  const summary = () => {
+    const S = OS.state, days = OS.date.lastDays(30).filter(d => d >= OS.stats.firstDay());
+    return {
+      name: String(S.settings.name).slice(0, 60), lang: S.settings.lang,
+      xp: OS.xp().total, streak: OS.stats.streak().current, studyHours: +OS.stats.studyTotal().toFixed(1),
+      habitStats: S.habits.slice(0, 40).map(h => ({ n: String(h.name).slice(0, 60), d: days.filter(d => S.log[d]?.[h.id]).length, p: days.length }))
+    };
+  };
+
+  cloud.queue = () => { if (!cloud.user || OS.demo) return; clearTimeout(timer); timer = setTimeout(cloud.push, 2500); };
+  cloud.push = async () => {
+    clearTimeout(timer); timer = null;
+    if (!cloud.user || OS.demo) return;
+    try {
+      await stateRef(cloud.user.uid).set({ json: JSON.stringify(OS.state), updatedAt: OS.state.updated || Date.now() });
+      await ref(cloud.user.uid).update(summary());
+      failed = false;
+    } catch (e) { if (!failed) OS.ui.toast('Could not sync. Your changes are saved on this device.'); failed = true; }
+  };
+  const remoteState = async uid => { const s = await stateRef(uid).get(); try { return s.exists ? JSON.parse(s.data().json) : null; } catch { return null; } };
+
+  const beat = async () => {
+    const p = cloud.profile, now = Date.now(), today = OS.date.today();
+    if (!p || document.hidden) return;
+    lastBeat = now;
+    p.totalSec = (p.totalSec || 0) + seconds; seconds = 0;
+    p.activeDays = [...new Set([...(p.activeDays || []), today])].slice(-60);
+    await ref(cloud.user.uid).update({ lastSeen: now, totalSec: p.totalSec, activeDays: p.activeDays, pageViews: p.pageViews || {} }).catch(() => {});
+  };
+  cloud.view = route => { const p = cloud.profile; if (p) (p.pageViews ||= {})[route] = (p.pageViews[route] || 0) + 1; };
+
+  async function enter(u) {
+    cloud.user = u;
+    cloud.isAdmin = !!u.emailVerified && u.email.toLowerCase() === String(C.adminEmail).toLowerCase();
+    const snap = await ref(u.uid).get(), now = Date.now();
+    const visit = { lastLogin: now, lastSeen: now, device: device(), browser: browser() };
+    let p;
+    if (snap.exists) {
+      p = snap.data();
+      visit.sessions = (p.sessions || 0) + (now - (p.lastSeen || 0) > 18e5 ? 1 : 0);
+      await ref(u.uid).update(visit); Object.assign(p, visit);
+    } else {
+      p = { ...visit, name: u.displayName || u.email.split('@')[0], email: u.email, username: u.email.split('@')[0], avatar: u.photoURL || '', country: country(), lang: OS.pref.lang, createdAt: now, sessions: 1, plan: 'free', status: 'active', xpBonus: 0, xp: 0, streak: 0, studyHours: 0, totalSec: 0, activeDays: [OS.date.today()], pageViews: {}, habitStats: [] };
+      await ref(u.uid).set(p);
+    }
+    cloud.profile = p;
+    if (p.status === 'banned') return gate('banned');
+    if (p.status === 'suspended' && p.suspendedUntil > now) return gate('suspended', new Date(p.suspendedUntil).toLocaleString(OS.locale()));
+    if (cloud.app.maintenance && !cloud.isAdmin) return gate('maintenance');
+    OS.bonus = +p.xpBonus || 0;
+    OS.useUser(u.uid, cloud.isAdmin, p.name, await remoteState(u.uid), p.resetAt, snap.exists ? null : cloud.app.defaultTheme);
+    if (p.forceName) { OS.state.settings.name = p.forceName; await ref(u.uid).update({ forceName: '' }); }
+    OS.gate = null; OS.save(); cloud.queue(); beat(); OS.render();
+  }
+
+  cloud.signIn = async () => {
+    try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+    catch (e) { if (e.code !== 'auth/popup-closed-by-user') OS.ui.toast('Sign-in failed: ' + (e.code || e.message)); }
+  };
+  cloud.signOut = async () => { await cloud.push(); await auth.signOut(); location.reload(); };
+
+  /* ---------- admin (the rules enforce this; the UI only hides it) ---------- */
+  cloud.admin = {
+    async load() {
+      const [users, errors, money] = await Promise.all([db.collection('users').get(), db.collection('errors').get(), db.collection('admin').doc('finance').get()]);
+      return { users: users.docs.map(d => ({ ...d.data(), id: d.id })), errors: errors.docs.map(d => d.data()).sort((a, b) => b.at - a.at), revenue: money.exists ? money.data().items || [] : [] };
+    },
+    update: (uid, data) => ref(uid).update(data),
+    resetData: async uid => { await stateRef(uid).delete(); await ref(uid).update({ resetAt: Date.now(), xp: 0, streak: 0, studyHours: 0, habitStats: [] }); },
+    remove: async uid => { await stateRef(uid).delete(); await ref(uid).delete(); },
+    saveApp: async data => { Object.assign(cloud.app, data); await db.collection('config').doc('app').set(cloud.app); },
+    saveRevenue: items => db.collection('admin').doc('finance').set({ items })
+  };
+
+  const report = msg => { if (cloud.user && errorsSent++ < 3) db.collection('errors').add({ uid: cloud.user.uid, msg: String(msg).slice(0, 300), at: Date.now() }).catch(() => {}); };
+  addEventListener('error', e => report(e.message));
+  addEventListener('unhandledrejection', e => report(e.reason?.message || e.reason));
+
+  cloud.start = async () => {
+    gate('loading');
+    try {
+      if (!window.firebase) { await load(SDK + 'app-compat.js'); await load(SDK + 'auth-compat.js'); await load(SDK + 'firestore-compat.js'); }
+      firebase.initializeApp(C.firebase); auth = firebase.auth(); db = firebase.firestore();
+      const cfg = await db.collection('config').doc('app').get().catch(() => null);
+      if (cfg?.exists) cloud.app = cfg.data();
+      auth.onAuthStateChanged(u => u ? enter(u).catch(e => { console.error(e); gate('error', e.message); }) : gate('login'));
+    } catch (e) { gate('error', e.message); }
+    setInterval(() => { if (!document.hidden && cloud.profile) { seconds += 60; if (Date.now() - lastBeat >= 24e4) beat(); } }, 60000);
+    document.addEventListener('visibilitychange', async () => {
+      if (!cloud.profile || OS.gate) return;
+      if (document.hidden) { if (timer) cloud.push(); return; }
+      // Pick up changes made on another device.
+      const remote = await remoteState(cloud.user.uid).catch(() => null);
+      if (remote && !OS.demo && (remote.updated || 0) > (OS.state.updated || 0)) { OS.replace(remote); OS.render(true); }
+      beat();
+    });
+  };
+})();
+</script>
+<script>
+/* Reusable UI: icons, components, SVG charts, toasts, modal. */
+(() => {
+  const P = {
+    dashboard:'M3 3h8v8H3zM13 3h8v5h-8zM13 11h8v10h-8zM3 14h8v7H3z', habits:'M9 11l3 3 8-8M20 12v8H4V4h11', goals:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 12h.01',
+    programming:'M8 7l-5 5 5 5M16 7l5 5-5 5', ielts:'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5', research:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.300-4.300',
+    youtube:'M3 6h18v12H3zM10 9l5 3-5 3z', workout:'M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12', reading:'M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14',
+    finance:'M3 7h18v12H3zM3 7l12-4v4M16 13h2', calendar:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', statistics:'M4 21V10M10 21V4M16 21v-8M22 21H2', achievements:'M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 14v4M8 21h8',
+    admin:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4', focus:'M12 22a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 8v5l3 2M9 2h6', journal:'M5 3h13v18H5zM9 3v18M12 8h3', settings:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4',
+    check:'M5 12l5 5 9-10', trash:'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14', flame:'M12 22c4 0 7-3 7-7 0-5-5-7-5-13-4 3-5 6-5 9-1 0-2-1-2-3-1 2-2 4-2 7 0 4 3 7 7 7z', more:'M4 6h16M4 12h16M4 18h16', edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4'
+  };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  const icon = (n, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+  const t = s => esc(OS.t(s));
+
+  const head = (title, sub = '', right = '') => `<div class="head"><div><h1>${t(title)}</h1><div class="sub">${sub}</div></div>${right}</div>`;
+  const card = (title, body, cls = '') => `<section class="card ${cls}">${title ? `<h2>${t(title)}</h2>` : ''}${body}</section>`;
+  const stat = (label, value, sub = '') => `<section class="card"><div class="label">${t(label)}</div><div class="stat">${value}</div><div class="small">${sub}</div></section>`;
+  const bar = p => `<div class="bar" role="progressbar" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.min(100, Math.max(0, p))}%"></i></div>`;
+  const ring = (p, label) => `<section class="card center"><div class="ring"><svg width="112" height="112" viewBox="0 0 112 112"><circle cx="56" cy="56" r="48" style="stroke:var(--card2)"/><circle class="v" cx="56" cy="56" r="48" stroke-dasharray="301.6" stroke-dashoffset="${301.6 * (1 - p / 100)}" ${p ? '' : 'style="opacity:0"'}/></svg><b>${p}%</b></div><div class="label">${t(label)}</div></section>`;
+  const btn = (label, action, data = '', cls = '') => `<button type="button" class="btn ${cls}" data-action="${action}" ${data}>${label}</button>`;
+  const del = (list, id) => `<button type="button" class="btn icon sm" data-action="remove" data-list="${list}" data-id="${esc(id)}" aria-label="Delete">${icon('trash', 15)}</button>`;
+
+  // fields: [name, label, type, options|placeholder, value]
+  const form = (name, fields, submit = 'Add', data = '') => `<form class="form" data-form="${name}" ${data}>${fields.map(([n, label, type = 'text', opt, val = '']) => {
+    const wide = type === 'textarea' ? 'class="wide"' : '';
+    const req = type === 'text' && n === fields[0][0] ? 'required' : '';
+    const input = type === 'select' ? `<select name="${n}">${opt.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+      : type === 'textarea' ? `<textarea name="${n}" placeholder="${esc(opt || '')}">${esc(val)}</textarea>`
+      : `<input name="${n}" type="${type}" value="${esc(val || (type === 'date' ? OS.date.today() : ''))}" placeholder="${esc(opt || '')}" ${type === 'number' ? 'step="any" min="0"' : ''} ${req}>`;
+    return `<label ${wide}>${t(label)}${input}</label>`;
+  }).join('')}<button class="btn primary">${t(submit)}</button></form>`;
+
+  const list = (items, row, empty) => items.length ? `<div class="scroll">${items.map(x => `<div class="item">${row(x)}</div>`).join('')}</div>` : `<div class="empty">${esc(empty)}</div>`;
+
+  /* ---------- charts ---------- */
+  let queue = [];
+  const tr = s => window.LifeI18n.translate(s, document.documentElement.lang);
+  const chart = spec => {
+    queue.push(spec);
+    const legend = spec.series.length > 1 ? `<div class="legend">${spec.series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+    const table = `<details><summary>View as table</summary><div class="scroll"><table><tr><th></th>${spec.series.map(s => `<th>${esc(s.name)}</th>`).join('')}</tr>${spec.labels.map((l, i) => `<tr><td>${esc(l)}</td>${spec.series.map(s => `<td>${s.data[i] ?? '–'}</td>`).join('')}</tr>`).join('')}</table></div></details>`;
+    return `${legend}<div class="chart" data-chart="${queue.length - 1}"></div>${table}`;
+  };
+  const nice = m => { if (m <= 0) return 1; const p = 10 ** Math.floor(Math.log10(m)); return [1,2,4,5,10].map(k => k * p).find(v => v >= m); };
+  function draw(el, { type, labels, series, max, unit = '' }) {
+    const W = el.clientWidth || 500, H = 170, L = 34, B = 20, T = 8;
+    const vals = series.flatMap(s => s.data).filter(v => v != null);
+    if (!vals.some(v => v)) { el.innerHTML = '<div class="empty">No data yet. It appears here as you log it.</div>'; return; }
+    const top = max || nice(Math.max(...vals)), n = labels.length;
+    const step = (W - L) / n, y = v => T + (H - T - B) * (1 - v / top), x = i => L + step * (i + .5);
+    let out = [0, .5, 1].map(f => `<line x1="${L}" x2="${W}" y1="${y(top * f)}" y2="${y(top * f)}" stroke="var(--line)"/><text x="0" y="${y(top * f) + 4}">${+(top * f).toFixed(1)}</text>`).join('');
+    const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 52)));
+    out += labels.map((l, i) => i % every ? '' : `<text x="${x(i)}" y="${H - 4}" text-anchor="middle">${esc(l)}</text>`).join('');
+    if (type === 'bar') {
+      const bw = Math.max(2, Math.min(22, step / series.length - 2));
+      series.forEach((s, k) => s.data.forEach((v, i) => {
+        if (!v) return;
+        const bx = x(i) - (series.length * (bw + 2) - 2) / 2 + k * (bw + 2), by = y(v), r = Math.min(4, bw / 2, y(0) - by);
+        out += `<path fill="${s.color}" d="M${bx} ${y(0)}V${by + r}Q${bx} ${by} ${bx + r} ${by}H${bx + bw - r}Q${bx + bw} ${by} ${bx + bw} ${by + r}V${y(0)}Z"/>`;
+      }));
+    } else {
+      series.forEach(s => {
+        const pts = s.data.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
+        out += `<path fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" d="M${pts.map(p => p.join(' ')).join('L')}"/>`;
+        if (pts.length < 15) out += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${s.color}" stroke="var(--chart)" stroke-width="2"/>`).join('');
+      });
+    }
+    out += labels.map((l, i) => `<rect x="${L + step * i}" y="0" width="${step}" height="${H - B}" fill="transparent" data-tip="${esc(l + ' · ' + series.map(s => `${tr(s.name)}: ${s.data[i] ?? '–'}${unit}`).join(' · '))}"/>`).join('');
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img">${out}</svg>`;
+  }
+  const drawCharts = () => document.querySelectorAll('[data-chart]').forEach(el => draw(el, queue[el.dataset.chart]));
+  const resetCharts = () => queue = [];
+
+  const level = p => p === 0 ? '' : p < 35 ? 'l1' : p < 60 ? 'l2' : p < 85 ? 'l3' : 'l4';
+
+  const toast = msg => {
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+    document.getElementById('toasts').appendChild(el); setTimeout(() => el.remove(), 4500);
+  };
+  const modal = html => { document.getElementById('modal').innerHTML = html ? `<div class="veil"><div class="card" role="dialog" aria-modal="true">${html}<div class="row" style="justify-content:flex-end;margin-top:12px">${btn('Close', 'close')}</div></div></div>` : ''; };
+
+  document.addEventListener('pointermove', e => {
+    const tip = document.getElementById('tip'), el = e.target.closest?.('[data-tip]');
+    tip.style.opacity = el ? 1 : 0;
+    if (!el) return;
+    tip.textContent = el.dataset.tip;
+    tip.style.left = Math.max(4, Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = Math.max(4, e.clientY - 34) + 'px';
+  });
+
+  OS.ui = { esc, icon, t, head, card, stat, bar, ring, btn, del, form, list, chart, drawCharts, resetCharts, level, toast, modal };
+})();
+</script>
+<script>
+/* Dashboard, habits, statistics, achievements. */
+(() => {
+  const { ui, date, stats } = OS;
+  const { esc, icon, t, head, card, stat, bar, ring, btn, form, chart } = ui;
+  const S = () => OS.state;
+  const QUOTES = [
+    'Discipline is choosing what you want most over what you want now.','Small steps every day beat big plans someday.','You do not need motivation to start. Start, and it follows.',
+    'Miss once, fine. Never miss twice.','Your future is built in the hours nobody is watching.','Consistency turns ordinary effort into rare results.',
+    'Done today is better than perfect next week.','Win the morning and the day gets easier.','Be the person who keeps the promise.'
+  ];
+  const short = d => date.parse(d).toLocaleDateString(OS.locale(), { day: 'numeric', month: 'short' });
+  let sorting = false, day = date.today(), open = null, seenToday = date.today();
+  const viewDay = () => { if (seenToday !== date.today()) day = seenToday = date.today(); return day; };
+
+  const habitRow = (h, d) => {
+    const done = S().log[d]?.[h.id], streak = stats.habitStreak(h.id).current;
+    let extra = '';
+    if (sorting && OS.route === 'habits') {
+      const i = S().habits.indexOf(h);
+      const arrow = (sign, dir, label, off) => btn(sign, 'habitMove', `data-id="${esc(h.id)}" data-dir="${dir}" aria-label="${label}" ${off ? 'disabled style="opacity:.25"' : ''}`);
+      return `<div class="habit" style="grid-template-columns:1fr auto auto"><div class="name">${i + 1}. ${t(h.name)}</div>${arrow('↑', -1, 'Move up', i === 0)}${arrow('↓', 1, 'Move down', i === S().habits.length - 1)}</div>`;
+    }
+    if (open === h.id) {
+      const hist = date.lastDays(84).map(x => `<i class="${S().log[x]?.[h.id] ? 'l4' : ''}" data-tip="${short(x)}: ${S().log[x]?.[h.id] ? 'done' : 'not done'}"></i>`).join('');
+      const recent = Object.keys(S().log).filter(x => S().log[x][h.id]).sort().reverse().slice(0, 7);
+      extra = `<div style="padding:4px 0 14px 40px"><div class="label">History, 12 weeks · best streak ${stats.habitStreak(h.id).longest}</div><div class="heat" style="margin:8px 0">${hist}</div>
+      <div class="small">${recent.map(x => `${short(x)} ${esc(S().log[x][h.id].t)}${S().log[x][h.id].note ? ' – ' + esc(S().log[x][h.id].note) : ''}`).join(' · ') || 'No completions yet.'}</div>
+      <div class="form" style="margin-top:10px">
+        <label>Completion time<input type="time" value="${esc(done?.t)}" data-change="habitTime" data-id="${esc(h.id)}" ${done ? '' : 'disabled'}></label>
+        <label>Daily reminder<input type="time" value="${esc(h.reminder)}" data-change="habitReminder" data-id="${esc(h.id)}"></label>
+        <label class="wide">Note for this day (tick the habit first)<input value="${esc(done?.note)}" data-change="habitNote" data-id="${esc(h.id)}" ${done ? '' : 'disabled'}></label>
+        <label class="wide">General notes<textarea data-change="habitAbout" data-id="${esc(h.id)}">${esc(h.note)}</textarea></label>
+      </div>${btn('Delete habit', 'habitDelete', `data-id="${esc(h.id)}"`, 'sm')}</div>`;
+    }
+    return `<div class="habit ${done ? 'done' : ''}">
+      <button type="button" class="check ${done ? 'on' : ''}" data-action="toggle" data-id="${esc(h.id)}" aria-pressed="${!!done}" aria-label="${esc(h.name)}">${icon('check', 16)}</button>
+      <div><div class="name">${t(h.name)}</div><div class="small">${done ? 'Done ' + esc(done.t) : h.reminder ? 'Reminder ' + esc(h.reminder) : ''}</div></div>
+      <span class="chip" title="Streak">${icon('flame', 12)} ${streak}</span>
+      ${btn(icon('edit', 15), 'habitOpen', `data-id="${esc(h.id)}" aria-label="Details" aria-expanded="${open === h.id}"`, 'icon sm')}
+    </div>${extra}`;
+  };
+
+  const firstHabit = () => `<div class="empty mb">You have no habits yet. Add your first one.</div>${form('habit', [['name', 'Habit name'], ['reminder', 'Reminder', 'time']])}`;
+
+  OS.pages.dashboard = () => {
+    const now = new Date(), h = now.getHours(), x = OS.xp(), streak = stats.streak(), today = date.today();
+    const greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+    const q = QUOTES[Math.floor(date.parse(today) / 864e5) % QUOTES.length];
+    const left = Math.ceil((date.parse('2027-01-01') - date.parse(today)) / 864e5);
+    const yPlan = S().journal[date.add(today, -1)]?.plan;
+    const week = date.lastDays(14);
+    return head('Dashboard', `<span>${greet}</span>, <span data-raw>${esc(S().settings.name)}</span>. ${left > 0 ? `<span>${left} days until 2027.</span>` : ''}`,
+      `<div style="text-align:right"><div class="stat gold" id="clock">${now.toLocaleTimeString('en-GB')}</div><div class="small">${now.toLocaleDateString(OS.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div></div>`)
+    + `<div class="grid rings">${ring(stats.daily(), 'Daily')}${ring(stats.weekly(), 'Weekly')}${ring(stats.monthly(), 'Monthly')}</div>
+    <div class="grid g3">
+      ${stat('Current streak', `<span class="gold">${icon('flame', 22)}</span> ${streak.current}`, `${t('days')} · ${S().settings.threshold}%+ counts`)}
+      ${stat('Longest streak', streak.longest, t('days'))}
+      <section class="card"><div class="label"><span>Level ${x.level}</span> · <span>${x.title}</span></div><div class="stat">${x.total} XP</div>${bar(x.into / x.need * 100)}<div class="small">${x.need - x.into} XP to level ${x.level + 1}</div></section>
+    </div>
+    <div class="grid g2">
+      ${card('Today\'s focus', `<input value="${esc(S().focus[today])}" placeholder="The one thing that matters today" data-change="todayFocus" aria-label="Today's focus">${yPlan ? `<p class="small" style="margin-top:8px">Yesterday you planned: ${esc(yPlan)}</p>` : ''}<p class="quote" style="margin-top:18px">${q}</p>`)}
+      ${card('Daily consistency', chart({ type: 'line', labels: week.map(short), max: 100, unit: '%', series: [{ name: 'Habits done', color: 'var(--gold)', data: week.map(stats.pct) }] }))}
+    </div>
+    ${card('Today\'s habits', S().habits.map(hb => habitRow(hb, today)).join('') || firstHabit())}`;
+  };
+
+  OS.pages.habits = () => {
+    const d = viewDay(), sl = S().sleep[d] || {};
+    return head('Habits', `${stats.count(d)} of ${S().habits.length} done · +10 XP each`, btn(t(sorting ? 'Done' : 'Reorder'), 'habitSort', '', sorting ? 'primary' : ''))
+    + `<div class="days mb">${date.lastDays(7).map(x => btn(`<small>${date.parse(x).toLocaleDateString(OS.locale(), { weekday: 'short' })}</small><b>${date.parse(x).getDate()}</b>`, 'habitDay', `data-day="${x}" aria-label="${short(x)}"`, x === d ? 'on' : '')).join('')}</div>
+    ${card('', S().habits.length ? bar(stats.pct(d)) + S().habits.map(h => habitRow(h, d)).join('') : firstHabit(), 'mb')}
+    <div class="grid g2">
+      ${card('Add a habit', form('habit', [['name', 'Habit name'], ['reminder', 'Reminder', 'time']]))}
+      ${card('Sleep log', `<p class="small"><span>For the night before</span> <span data-raw>${short(d)}</span></p>` + form('sleep', [['bed', 'Went to bed', 'time', '', sl.bed], ['wake', 'Woke up', 'time', '', sl.wake]], 'Save') + (sl.hours != null ? `<b class="gold">${sl.hours} h slept</b>` : ''))}
+    </div>`;
+  };
+
+  OS.pages.statistics = () => {
+    const d30 = date.lastDays(30), labels = d30.map(short), x = stats.streak();
+    const start = date.weekStart(date.add(date.today(), -364));
+    const heat = stats.range(start, date.today()).map(d => `<i class="${ui.level(stats.pct(d))}" data-tip="${short(d)}: ${stats.pct(d)}%"></i>`).join('');
+    const first = date.today().slice(0, 8) + '01', f = date.parse(first);
+    const len = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate();
+    const month = '<span></span>'.repeat((f.getDay() + 6) % 7) + Array.from({ length: len }, (_, i) => { const d = date.add(first, i); return `<i class="${ui.level(stats.pct(d))}" data-tip="${short(d)}: ${stats.pct(d)}%">${i + 1}</i>`; }).join('');
+    let run = 0;
+    const streaks = stats.range(date.add(date.today(), -89), date.today()).map(d => (run = stats.count(d) && stats.pct(d) >= S().settings.threshold ? run + 1 : 0));
+    const gold = (name, data) => [{ name, data, color: 'var(--gold)' }];
+    const rates = S().habits.map(h => ({ h, p: Math.round(d30.filter(d => S().log[d]?.[h.id]).length / 30 * 100) })).sort((a, b) => b.p - a.p);
+    return head('Statistics', 'Your consistency, without excuses.')
+    + `<div class="grid g4">${stat('Habits completed', stats.totalDone())}${stat('Perfect days', stats.perfectDays())}${stat('Study hours', stats.studyTotal().toFixed(1))}${stat('Longest streak', x.longest)}</div>
+    ${card('Contribution graph, last 12 months', `<div class="heat">${heat}</div><div class="row small">Less <i class="key l1"></i><i class="key l2"></i><i class="key l3"></i><i class="key l4"></i> More</div>`, 'mb')}
+    <div class="grid g2">
+      ${card('Monthly heatmap', `<div class="month">${month}</div>`)}
+      ${card('Habit completion, 30 days', rates.map(r => `<div style="margin-bottom:8px"><div class="row between small"><span>${t(r.h.name)}</span><span>${r.p}%</span></div>${bar(r.p)}</div>`).join(''))}
+      ${card('Daily consistency', chart({ type: 'line', labels, max: 100, unit: '%', series: gold('Habits done', d30.map(stats.pct)) }))}
+      ${card('Study hours', chart({ type: 'bar', labels, unit: ' h', series: gold('Hours', d30.map(d => +stats.studyOn(d).toFixed(1))) }))}
+      ${card('Sleep', chart({ type: 'line', labels, unit: ' h', max: 12, series: gold('Hours slept', d30.map(d => S().sleep[d]?.hours ?? null)) }))}
+      ${card('Streak, 90 days', chart({ type: 'line', labels: stats.range(date.add(date.today(), -89), date.today()).map(short), series: gold('Streak', streaks) }))}
+    </div>`;
+  };
+
+  OS.pages.achievements = () => {
+    const all = OS.achievements(), x = OS.xp();
+    return head('Achievements', `<span>${all.filter(a => a.got).length} of ${all.length} unlocked</span> · <span>Level ${x.level}</span> <span>${x.title}</span>`)
+    + card('', `<div class="row between"><b>Level ${x.level}</b><span class="small">${x.into} / ${x.need} XP</span><b>Level ${x.level + 1}</b></div>${bar(x.into / x.need * 100)}<p class="small" style="margin-top:8px">XP: habit 10 · focus minute 1 · journal day 20 · milestone 50 · finished book 100</p>`, 'mb')
+    + `<div class="grid g4">${all.map(a => { const [name, color] = OS.TIERS[a.tier]; return `<section class="card badge ${a.got ? 'got' : ''}"><div style="color:${color}">${icon('achievements', 34)}</div><b style="color:${color}">${name}</b><div>${a.label}: ${a.goal}</div><div class="small">${a.got ? 'Unlocked' : `${a.val} / ${a.goal}`}</div></section>`; }).join('')}</div>`;
+  };
+
+  Object.assign(OS.actions, {
+    toggle(el) {
+      const d = OS.route === 'habits' ? viewDay() : date.today(), id = el.dataset.id;
+      const log = S().log[d] ||= {};
+      if (log[id]) delete log[id];
+      else log[id] = { t: d === date.today() ? new Date().toTimeString().slice(0, 5) : '', note: '' };
+    },
+    habitOpen: el => { open = open === el.dataset.id ? null : el.dataset.id; },
+    habitSort: () => { sorting = !sorting; open = null; },
+    habitMove: el => {
+      const a = S().habits, i = a.findIndex(h => h.id === el.dataset.id), j = i + +el.dataset.dir;
+      if (i >= 0 && a[j]) [a[i], a[j]] = [a[j], a[i]];
+    },
+    habitDay: el => { day = el.dataset.day; },
+    habit: f => { S().habits.push({ id: OS.uid(), name: f.name.trim(), reminder: f.reminder, note: '' }); },
+    habitDelete: el => OS.confirm('Delete this habit and its history?', () => {
+      const id = el.dataset.id; S().habits = S().habits.filter(h => h.id !== id); Object.values(S().log).forEach(l => delete l[id]);
+    }),
+    habitTime: el => { S().log[viewDayFor()][el.dataset.id].t = el.value; },
+    habitNote: el => { S().log[viewDayFor()][el.dataset.id].note = el.value; },
+    habitReminder: el => { S().habits.find(h => h.id === el.dataset.id).reminder = el.value; },
+    habitAbout: el => { S().habits.find(h => h.id === el.dataset.id).note = el.value; },
+    todayFocus: el => { S().focus[date.today()] = el.value; },
+    sleep: f => {
+      if (!f.bed || !f.wake) return ui.toast('Enter both times.');
+      const m = s => +s.slice(0, 2) * 60 + +s.slice(3);
+      S().sleep[viewDay()] = { bed: f.bed, wake: f.wake, hours: +(((m(f.wake) - m(f.bed) + 1440) % 1440) / 60).toFixed(1) };
+    }
+  });
+  const viewDayFor = () => OS.route === 'habits' ? viewDay() : date.today();
+  OS.short = short;
+})();
+</script>
+<script>
+/* Goals and IELTS. */
+(() => {
+  const { ui, date, stats } = OS;
+  const { esc, t, head, card, stat, bar, btn, del, form, list, chart } = ui;
+  const S = () => OS.state;
+  const PRIORITY = ['High', 'Medium', 'Low'];
+  const SKILLS = ['Reading', 'Listening', 'Writing', 'Speaking', 'Vocabulary', 'Grammar'];
+  const goalPct = g => g.milestones.length ? Math.round(g.milestones.filter(m => m.done).length / g.milestones.length * 100) : 0;
+
+  OS.pages.goals = () => head('Goals', 'Progress moves when you finish milestones (+50 XP each).')
+    + `<div class="grid g2">${S().goals.map(g => {
+      const left = g.deadline ? Math.ceil((date.parse(g.deadline) - date.parse(date.today())) / 864e5) : null;
+      return card('', `<div class="row between"><h2 class="grow" style="margin:0">${esc(g.title)}</h2><span class="chip">${esc(g.priority)}</span>${del('goals', g.id)}</div>
+        <div class="row between small"><span>${left === null ? 'No deadline' : left >= 0 ? left + ' days left' : Math.abs(left) + ' days overdue'}</span><b class="gold">${goalPct(g)}%</b></div>${bar(goalPct(g))}
+        <div class="form" style="margin-top:10px"><label>Deadline<input type="date" value="${esc(g.deadline)}" data-change="goalDeadline" data-id="${g.id}"></label><label>Priority<select data-change="goalPriority" data-id="${g.id}">${PRIORITY.map(p => `<option ${p === g.priority ? 'selected' : ''}>${p}</option>`).join('')}</select></label></div>
+        ${g.milestones.map(m => `<div class="item"><input type="checkbox" style="width:auto" ${m.done ? 'checked' : ''} data-change="milestoneDone" data-id="${g.id}" data-m="${m.id}" aria-label="${esc(m.text)}"><span class="grow ${m.done ? 'blocked' : ''}">${esc(m.text)}</span>${btn('×', 'milestoneDelete', `data-id="${g.id}" data-m="${m.id}" aria-label="Delete milestone"`, 'icon sm')}</div>`).join('')}
+        ${form('milestone', [['text', 'New milestone']], 'Add', `data-id="${g.id}"`)}`);
+    }).join('')}</div>` + card('Add a goal', form('goal', [['title', 'Goal'], ['deadline', 'Deadline', 'date'], ['priority', 'Priority', 'select', PRIORITY]]));
+
+  // IELTS overall rounding: nearest half band, with .25 and .75 rounding up.
+  const round = v => Math.round(v * 2) / 2;
+  OS.pages.ielts = () => {
+    const mocks = [...S().mocks].sort((a, b) => a.date.localeCompare(b.date));
+    const recent = mocks.slice(-3);
+    const est = k => recent.length ? recent.reduce((s, m, i) => s + m[k] * (i + 1), 0) / recent.reduce((s, _, i) => s + i + 1, 0) : null;
+    const keys = { Listening: 'l', Reading: 'r', Writing: 'w', Speaking: 's' };
+    const overall = recent.length ? round(Object.values(keys).reduce((s, k) => s + est(k), 0) / 4) : null;
+    const hrs = sk => S().ielts.filter(x => x.skill === sk).reduce((s, x) => s + +x.hours, 0);
+    const words = S().words.reduce((s, x) => s + +x.count, 0);
+    return head('IELTS', 'Target: Band 8+')
+    + `<div class="grid g3">${stat('Band prediction', `<span class="gold">${overall ?? '–'}</span>`, overall == null ? 'Add a mock test to get one' : overall >= 8 ? 'On target. Keep it stable.' : `${(8 - overall).toFixed(1)} bands to go · from last ${recent.length} mock(s)`)}${stat('Study hours', stats.ieltsHours().toFixed(1), 'logs + IELTS focus sessions')}${stat('Words learned', words)}</div>
+    <div class="grid g3">${SKILLS.map(sk => card('', `<h2>${sk}</h2><div class="row between"><span class="small">${hrs(sk).toFixed(1)} h logged</span><b class="gold">${keys[sk] && recent.length ? 'Band ~' + round(est(keys[sk])) : ''}</b></div>${keys[sk] ? bar((est(keys[sk]) || 0) / 9 * 100) : ''}`)).join('')}</div>
+    <div class="grid g2">
+      ${card('Log study', form('study', [['date', 'Date', 'date'], ['skill', 'Skill', 'select', SKILLS], ['hours', 'Hours', 'number']]) + list([...S().ielts].reverse(), x => `<span class="grow">${esc(x.skill)} · ${+x.hours} h</span><span class="small">${OS.short(x.date)}</span>${del('ielts', x.id)}`, 'No study logged yet.'))}
+      ${card('Words learned', form('words', [['count', 'New words', 'number'], ['date', 'Date', 'date']]) + list([...S().words].reverse(), x => `<span class="grow">+${+x.count} words</span><span class="small">${OS.short(x.date)}</span>${del('words', x.id)}`, 'No words logged yet.'))}
+      ${card('Mock tests', form('mock', [['date', 'Date', 'date'], ['l', 'Listening', 'number'], ['r', 'Reading', 'number'], ['w', 'Writing', 'number'], ['s', 'Speaking', 'number']]) + list([...mocks].reverse(), m => `<span class="grow">L ${m.l} · R ${m.r} · W ${m.w} · S ${m.s} → <b class="gold">${round((m.l + m.r + m.w + m.s) / 4)}</b></span><span class="small">${OS.short(m.date)}</span>${del('mocks', m.id)}`, 'No mock tests yet.'))}
+      ${card('Band progress', chart({ type: 'line', max: 9, labels: mocks.map(m => OS.short(m.date)), series: [{ name: 'Overall', color: 'var(--gold)', data: mocks.map(m => round((m.l + m.r + m.w + m.s) / 4)) }] }))}
+    </div>`;
+  };
+
+  const goal = id => S().goals.find(g => g.id === id);
+  Object.assign(OS.actions, {
+    goal: f => { S().goals.push({ id: OS.uid(), title: f.title.trim(), deadline: f.deadline, priority: f.priority, milestones: [] }); },
+    goalDeadline: el => { goal(el.dataset.id).deadline = el.value; },
+    goalPriority: el => { goal(el.dataset.id).priority = el.value; },
+    milestone: (f, el) => { goal(el.dataset.id).milestones.push({ id: OS.uid(), text: f.text.trim(), done: false }); },
+    milestoneDone: el => { goal(el.dataset.id).milestones.find(m => m.id === el.dataset.m).done = el.checked; },
+    milestoneDelete: el => { const g = goal(el.dataset.id); g.milestones = g.milestones.filter(m => m.id !== el.dataset.m); },
+    study: f => { if (!(+f.hours > 0)) return ui.toast('Enter the hours.'); S().ielts.push({ id: OS.uid(), date: f.date, skill: f.skill, hours: +f.hours }); },
+    words: f => { if (!(+f.count > 0)) return ui.toast('Enter a word count.'); S().words.push({ id: OS.uid(), date: f.date, count: +f.count }); },
+    mock: f => {
+      const b = ['l', 'r', 'w', 's'].map(k => +f[k]);
+      if (b.some(v => !(v >= 1 && v <= 9) || v * 2 % 1)) return ui.toast('Each band must be 1–9 in half steps.');
+      S().mocks.push({ id: OS.uid(), date: f.date, l: b[0], r: b[1], w: b[2], s: b[3] });
+    }
+  });
+})();
+</script>
+<script>
+/* Workout, reading, finance. */
+(() => {
+  const { ui, date } = OS;
+  const { esc, t, head, card, stat, bar, btn, del, form, list, chart } = ui;
+  const S = () => OS.state;
+  const TYPES = ['Strength', 'Running', 'Cardio', 'Calisthenics', 'Stretching', 'Sport'];
+  const sum = (a, k) => a.reduce((s, x) => s + (+x[k] || 0), 0);
+  const byDate = a => [...a].sort((x, y) => x.date.localeCompare(y.date));
+  const gold = (name, data) => [{ name, data, color: 'var(--gold)' }];
+
+  OS.pages.workout = () => {
+    const W = byDate(S().workouts), weights = W.filter(x => x.weight > 0), d14 = date.lastDays(14);
+    const day = (d, k) => +sum(W.filter(x => x.date === d), k).toFixed(1);
+    return head('Workout', 'Log it, then beat it.')
+    + `<div class="grid g4">${stat('Workouts', W.length)}${stat('Total running', sum(W, 'km').toFixed(1) + ' km')}${stat('Calories', sum(W, 'calories').toLocaleString())}${stat('Body weight', weights.length ? weights.at(-1).weight + ' kg' : '–')}</div>
+    ${card('Add workout', form('workout', [['date', 'Date', 'date'], ['type', 'Exercise type', 'select', TYPES], ['sets', 'Sets', 'number'], ['reps', 'Reps', 'number'], ['km', 'Running (km)', 'number'], ['calories', 'Calories', 'number'], ['weight', 'Weight (kg)', 'number']]), 'mb')}
+    <div class="grid g2">${card('Weight progress', chart({ type: 'line', unit: ' kg', labels: weights.map(x => OS.short(x.date)), series: gold('Weight', weights.map(x => x.weight)) }))}${card('Running, 14 days', chart({ type: 'bar', unit: ' km', labels: d14.map(OS.short), series: gold('Distance', d14.map(d => day(d, 'km'))) }))}</div>
+    ${card('History', list([...W].reverse(), x => `<span class="grow"><b>${esc(x.type)}</b> <span class="small">${[x.sets && x.sets + ' sets', x.reps && x.reps + ' reps', x.km && x.km + ' km', x.calories && x.calories + ' kcal'].filter(Boolean).join(' · ')}</span></span><span class="small">${OS.short(x.date)}</span>${del('workouts', x.id)}`, 'No workouts yet.'))}`;
+  };
+
+  OS.pages.reading = () => {
+    const B = S().books, L = S().reading, d14 = date.lastDays(14), done = B.filter(b => +b.page >= +b.pages);
+    return head('Reading', 'Pages add up.')
+    + `<div class="grid g4">${stat('Books', B.length)}${stat('Finished books', done.length)}${stat('Pages read', sum(L, 'pages'))}${stat('Reading time', (sum(L, 'min') / 60).toFixed(1) + ' h')}</div>
+    <div class="grid g2">${card('Books', form('book', [['title', 'Title'], ['pages', 'Total pages', 'number']]) + list(B, b => `<div class="grow"><b>${esc(b.title)}</b> <span class="small">${b.page}/${b.pages}${b.page >= b.pages ? ' · finished' : ''}</span>${bar(b.page / b.pages * 100)}</div>${del('books', b.id)}`, 'Add the book you are reading.'))}
+    ${card('Log a session', B.length ? form('session', [['book', 'Book', 'select', B.map(b => b.title)], ['pages', 'Pages', 'number'], ['min', 'Minutes', 'number']], 'Save') : '<div class="empty">Add a book first.</div>')}
+    ${card('Pages, 14 days', chart({ type: 'bar', labels: d14.map(OS.short), series: gold('Pages', d14.map(d => sum(L.filter(x => x.date === d), 'pages'))) }))}
+    ${card('Quotes', form('quote', [['text', 'Quote'], ['source', 'From']]) + list(S().quotes, q => `<div class="grow">“${esc(q.text)}”<div class="small">${esc(q.source)}</div></div>${del('quotes', q.id)}`, 'Save lines worth keeping.'))}</div>`;
+  };
+
+  OS.pages.finance = () => {
+    const M = S().money, cur = esc(S().settings.currency), goal = +S().settings.savingsGoal;
+    const of = (a, type) => sum(a.filter(x => x.type === type), 'amount');
+    const income = of(M, 'Income'), expense = of(M, 'Expense'), saved = income - expense, p = goal ? Math.max(0, Math.round(saved / goal * 100)) : 0;
+    const months = Array.from({ length: 6 }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 5 + i); return date.iso(d).slice(0, 7); });
+    const inMonth = m => M.filter(x => x.date.startsWith(m));
+    const cats = Object.entries(M.filter(x => x.type === 'Expense').reduce((a, x) => (a[x.cat] = (a[x.cat] || 0) + x.amount, a), Object.create(null))).sort((a, b) => b[1] - a[1]);
+    return head('Finance', `All amounts in ${cur}`)
+    + `<div class="grid g4">${stat('Income', income.toLocaleString())}${stat('Expenses', expense.toLocaleString())}${stat('Savings', `<span class="gold">${saved.toLocaleString()}</span>`)}<section class="card"><div class="label">Goal</div><input type="number" min="0" value="${goal}" data-change="savingsGoal" aria-label="Savings goal">${bar(p)}<div class="small">${p}% reached</div></section></div>
+    <div class="grid g2">${card('Add transaction', form('money', [['amount', 'Amount', 'number'], ['type', 'Type', 'select', ['Income', 'Expense']], ['cat', 'Category', 'text', 'Food, books…'], ['date', 'Date', 'date']]) + list(byDate(M).reverse(), x => `<span class="grow">${esc(x.cat)}</span><b style="color:var(${x.type === 'Income' ? '--good' : '--bad'})">${x.type === 'Income' ? '+' : '−'}${x.amount.toLocaleString()}</b><span class="small">${OS.short(x.date)}</span>${del('money', x.id)}`, 'No transactions yet.'))}
+    ${card('Last 6 months', chart({ type: 'bar', labels: months.map(m => date.parse(m + '-01').toLocaleDateString(OS.locale(), { month: 'short' })), series: [{ name: 'Income', color: 'var(--gold)', data: months.map(m => of(inMonth(m), 'Income')) }, { name: 'Expenses', color: 'var(--blue)', data: months.map(m => of(inMonth(m), 'Expense')) }] }))}
+    ${card('Where money goes', cats.length ? cats.map(([c, v]) => `<div style="margin-bottom:8px"><div class="row between small"><span>${esc(c)}</span><span>${v.toLocaleString()}</span></div>${bar(v / cats[0][1] * 100)}</div>`).join('') : '<div class="empty">Add an expense to see categories.</div>')}</div>`;
+  };
+
+  Object.assign(OS.actions, {
+    workout: f => { S().workouts.push({ id: OS.uid(), date: f.date, type: f.type, sets: +f.sets, reps: +f.reps, km: +f.km, calories: +f.calories, weight: +f.weight }); },
+    book: f => { if (!(+f.pages > 0)) return ui.toast('Enter the total pages.'); if (S().books.some(b => b.title === f.title.trim())) return ui.toast('That book is already listed.'); S().books.push({ id: OS.uid(), title: f.title.trim(), pages: +f.pages, page: 0 }); },
+    session: f => { const b = S().books.find(x => x.title === f.book); if (!b || !(+f.pages > 0 || +f.min > 0)) return ui.toast('Enter pages or minutes.'); b.page = Math.min(b.pages, b.page + (+f.pages || 0)); S().reading.push({ id: OS.uid(), date: date.today(), pages: +f.pages || 0, min: +f.min || 0 }); },
+    quote: f => { S().quotes.push({ id: OS.uid(), text: f.text.trim(), source: f.source.trim() }); },
+    money: f => { if (!(+f.amount > 0)) return ui.toast('Enter an amount.'); S().money.push({ id: OS.uid(), amount: +f.amount, type: f.type, cat: f.cat.trim() || 'Other', date: f.date }); },
+    savingsGoal: el => { S().settings.savingsGoal = Math.max(0, +el.value || 0); }
+  });
+})();
+</script>
+<script>
+/* Calendar, focus mode, journal, settings. */
+(() => {
+  const { ui, date, stats } = OS;
+  const { esc, icon, t, head, card, btn, del, form, list, chart } = ui;
+  const S = () => OS.state;
+  let selected = date.today(), month = date.today().slice(0, 7), jday = date.today();
+  const STARTER = [['04:30','Wake up, Fajr'],['05:00','Exercise, cold shower'],['06:00','IELTS study'],['07:30','School / work'],['15:00','AI learning'],['20:00','Reading, vocabulary'],['21:30','Journal, plan tomorrow'],['22:00','Sleep']];
+
+  OS.pages.calendar = () => {
+    const first = date.parse(month + '-01');
+    const len = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const events = [...S().events, ...S().goals.filter(g => g.deadline).map(g => ({ date: g.deadline, title: g.title, kind: 'Deadline', goal: true }))];
+    const on = d => events.filter(e => e.date === d);
+    const ws = date.weekStart(selected);
+    const upcoming = events.filter(e => e.date >= date.today()).sort((a, b) => a.date.localeCompare(b.date));
+    const cells = '<span></span>'.repeat((first.getDay() + 6) % 7) + Array.from({ length: len }, (_, i) => {
+      const d = date.add(month + '-01', i);
+      return `<button type="button" class="${d === date.today() ? 'today' : ''} ${d === selected ? 'sel' : ''}" data-action="pickDay" data-day="${d}">${i + 1}${on(d).slice(0, 2).map(e => `<small>${esc(e.title)}</small>`).join('')}</button>`;
+    }).join('');
+    const sched = [...S().schedule].sort((a, b) => a.time.localeCompare(b.time));
+    return head('Calendar', 'Plan the week before it plans you.')
+    + card('', `<div class="row between mb">${btn('←', 'month', 'data-dir="-1" aria-label="Previous month"')}<h2 style="margin:0">${first.toLocaleDateString(OS.locale(), { month: 'long', year: 'numeric' })}</h2>${btn('→', 'month', 'data-dir="1" aria-label="Next month"')}</div><div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x => `<div class="label center">${x}</div>`).join('')}${cells}</div>`, 'mb')
+    + `<div class="grid g2">${card('Add event or deadline', form('event', [['title', 'Title'], ['date', 'Date', 'date', '', selected], ['kind', 'Type', 'select', ['Event', 'Important', 'Deadline']]]) + list(on(selected), e => `<span class="grow">${esc(e.title)}</span><span class="chip">${esc(e.kind)}</span>${e.goal ? '' : del('events', e.id)}`, 'Nothing on this day.'))}
+      ${card('Important events and deadlines', list(upcoming, e => `<span class="grow">${esc(e.title)} <span class="chip">${esc(e.kind)}</span></span><span class="small">${OS.short(e.date)} ${e.date.slice(0, 4)}</span>`, 'Nothing coming up.'))}</div>`
+    + card('Weekly planner', `<div class="week">${Array.from({ length: 7 }, (_, i) => date.add(ws, i)).map(d => `<div><div class="label">${date.parse(d).toLocaleDateString(OS.locale(), { weekday: 'short', day: 'numeric' })}</div>${S().plan.filter(p => p.date === d).map(p => `<div class="item"><span class="grow small">${esc(p.text)}</span>${del('plan', p.id)}</div>`).join('')}<form data-form="plan" data-day="${d}"><input name="text" placeholder="+ task" aria-label="Task" required></form></div>`).join('')}</div>`, 'mb')
+    + card('Daily schedule', form('block', [['text', 'Activity'], ['time', 'Time', 'time']]) + (sched.length ? list(sched, x => `<b class="gold">${esc(x.time) || '--:--'}</b><span class="grow">${esc(x.text)}</span>${del('schedule', x.id)}`, '') : `<div class="empty">No schedule yet. ${OS.isOwner ? btn('Use starter schedule', 'starter', '', 'sm') : ''}</div>`));
+  };
+
+  /* ---------- focus ---------- */
+  const MODES = { 'Timer': 45, 'Pomodoro': 25, 'Short break': 5, 'Deep Work': 90 };
+  const CATS = ['IELTS', 'Reading', 'Other'];
+  let mode = 'Pomodoro', minutes = 25, cat = 'IELTS';
+  const left = () => { const x = S().timer; if (!x) return minutes * 60; return x.paused ?? Math.max(0, Math.round((x.end - Date.now()) / 1000)); };
+  const clock = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  OS.tickTimer = () => {
+    const x = S().timer; if (!x || x.paused != null) return false;
+    const el = document.getElementById('timer'); if (el) el.textContent = clock(left());
+    if (left() > 0) return false;
+    finish(x.min); ui.toast('Session complete. Take a breath.'); OS.notify('Focus session complete'); beep();
+    return true;
+  };
+  const finish = min => {
+    const x = S().timer;
+    if (x.mode !== 'Short break' && min >= 1) S().sessions.push({ date: date.today(), min: Math.floor(min), cat: x.cat });
+    S().timer = null; document.body.classList.remove('deep');
+  };
+  let audio;
+  const beep = () => { try { const o = audio.createOscillator(), g = audio.createGain(); o.connect(g).connect(audio.destination); o.frequency.value = 660; g.gain.value = .15; o.start(); o.stop(audio.currentTime + .6); } catch {} };
+
+  OS.pages.focus = () => {
+    const x = S().timer, d7 = date.lastDays(7);
+    const sites = ['Video feeds', 'Instagram', 'TikTok', 'Telegram', 'Games'];
+    return head('Focus', `${stats.focusHours(null, date.today()).toFixed(1)} h focused today · 1 XP per minute`)
+    + card('', `<div class="row" style="justify-content:center">${Object.keys(MODES).map(m => btn(m, 'mode', `data-mode="${m}" ${x ? 'disabled' : ''}`, (x?.mode || mode) === m ? 'on' : '')).join('')}</div>
+      <div class="timer gold" id="timer">${clock(left())}</div>
+      <div class="form" style="max-width:380px;margin:0 auto 14px"><label>Minutes<input type="number" min="1" max="240" value="${x?.min || minutes}" data-change="minutes" ${x ? 'disabled' : ''}></label><label>Working on<select data-change="cat" ${x ? 'disabled' : ''}>${CATS.map(c => `<option ${c === (x?.cat || cat) ? 'selected' : ''}>${c}</option>`).join('')}</select></label></div>
+      <div class="row" style="justify-content:center">${!x ? btn('Start timer', 'start', '', 'primary') : x.paused != null ? btn('Resume', 'resume', '', 'primary') : btn('Pause', 'pause', '', 'primary')}${x ? btn('Finish and save', 'stop') + btn('Discard', 'discard') : ''}${btn(document.body.classList.contains('deep') ? 'Exit full focus' : 'Full focus view', 'deep')}</div>`, 'mb')
+    + `<div class="grid g2">${card('Website blocker (visual only)', `<p class="small">A reminder of what stays closed. It cannot actually block websites.</p>${sites.map(s => `<div class="item"><span class="grow ${x ? 'blocked' : ''}">${s}</span><span class="chip">${x ? 'Blocked' : 'Open'}</span></div>`).join('')}`)}
+    ${card('Focus, 7 days', chart({ type: 'bar', unit: ' h', labels: d7.map(OS.short), series: [{ name: 'Hours', color: 'var(--gold)', data: d7.map(d => +stats.focusHours(null, d).toFixed(2)) }] }))}</div>`;
+  };
+
+  /* ---------- journal ---------- */
+  const MOODS = ['Bad', 'Low', 'Okay', 'Good', 'Great'];
+  OS.pages.journal = () => {
+    const j = S().journal[jday] || {}, d30 = date.lastDays(30);
+    const area = (n, label) => `<label class="wide">${label}<textarea name="${n}">${esc(j[n])}</textarea></label>`;
+    return head('Journal', 'Five honest minutes a day. +20 XP.')
+    + card('', `<div class="form"><label>Date<input type="date" value="${jday}" max="${date.today()}" data-change="journalDay"></label></div>
+      <form class="form" data-form="journal">${area('reflection', 'Daily reflection')}${area('learned', 'What I learned')}${area('mistakes', 'Mistakes')}${area('plan', 'Tomorrow plan')}
+      <label>Mood<select name="mood">${MOODS.map((m, i) => `<option value="${i + 1}" ${(j.mood || 3) === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></label><button class="btn primary">${t('Save')}</button></form>`, 'mb')
+    + `<div class="grid g2">${card('Mood, 30 days (1–5)', chart({ type: 'line', max: 5, labels: d30.map(OS.short), series: [{ name: 'Mood', color: 'var(--gold)', data: d30.map(d => S().journal[d]?.mood ?? null) }] }))}
+    ${card('Past entries', list(Object.keys(S().journal).sort().reverse(), d => `<span class="grow">${OS.short(d)} · ${MOODS[S().journal[d].mood - 1]}<div class="small">${esc(S().journal[d].reflection.slice(0, 80))}</div></span>${btn('Open', 'openEntry', `data-day="${d}"`, 'sm')}`, 'No entries yet.'))}</div>`;
+  };
+
+  /* ---------- settings ---------- */
+  let downloads = null;
+  const inClaude = !!window.claude?.use;
+  if (inClaude) window.claude.use('downloads').then(d => downloads = d).catch(() => {});
+
+  OS.pages.settings = () => {
+    const s = S().settings, backups = OS.backups();
+    const sel = (k, label, opts) => `<label>${label}<select data-change="setting" data-key="${k}">${opts.map(([v, l]) => `<option value="${v}" ${s[k] === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    const c = OS.cloud, p = c.profile;
+    const profile = !p ? '' : card('My profile', `<div class="row mb">${/^https:\/\//.test(p.avatar) ? `<img src="${esc(p.avatar)}" alt="" width="48" height="48" referrerpolicy="no-referrer" style="border-radius:50%">` : ''}<div class="grow" data-raw><b>${esc(s.name)}</b><div class="small">${esc(p.email)}</div></div><span class="chip">${p.plan === 'premium' ? 'Premium' : 'Free'}</span></div>
+      <div class="form"><label>Username<input value="${esc(p.username)}" maxlength="40" data-change="profile" data-key="username"></label><label>Country code<input value="${esc(p.country)}" maxlength="2" data-change="profile" data-key="country"></label></div>${btn('Sign out', 'signout')}`, 'mb');
+    return head('Settings', c.enabled ? 'Your data syncs to your Google account.' : 'Your data stays in this browser.') + profile
+    + `<div class="grid g2">${card('Preferences', `<div class="form"><label>Name<input value="${esc(s.name)}" data-change="setting" data-key="name"></label>${sel('theme', 'Appearance', [['dark', 'Dark mode'], ['light', 'Light mode']])}${sel('lang', 'Language', OS.languages())}${sel('currency', 'Currency', [['USD', 'USD'], ['UZS', 'UZS']])}<label>Streak needs (% of habits)<input type="number" min="1" max="100" value="${+s.threshold}" data-change="setting" data-key="threshold"></label></div>`)}
+    ${card('Notifications', `<p class="small mb">Reminders appear while this page is open. System pop-ups also need browser permission.</p>${btn(s.notify ? 'Notifications on' : 'Turn on notifications', 'notifications', '', s.notify ? 'on' : 'primary')}`)}
+    ${card('Export and import', `<p class="small mb">Export regularly. Clearing browser data erases everything.</p><div class="row mb">${btn('Export data', 'export', '', 'primary')}${btn('Copy as text', 'copy')}</div><label class="small">Import a backup file<input type="file" accept=".json,application/json" data-change="importFile"></label>`)}
+    ${card('Backup', `<p class="small mb">Up to 5 restore points, kept in this browser.</p>${btn('Back up now', 'backupNow')}${list(backups, b => `<span class="grow">${new Date(b.at).toLocaleString(OS.locale())}</span>${btn('Restore', 'restore', `data-at="${esc(b.at)}"`, 'sm')}`, 'No backups yet.')}`)}
+    ${c.enabled ? '' : card('Demo mode', `<p class="small mb">Fill the app with 90 days of sample data to preview it. Your real data is not touched.</p>${OS.demo ? btn('Exit demo', 'demoOff') : btn('Preview with sample data', 'demoOn')}`)}
+    ${card('Reset', `<p class="small mb">Erases all current data. A restore point is saved first.</p>${btn('Reset everything', 'reset')}`)}</div>`;
+  };
+
+  const exportText = () => JSON.stringify(S(), null, 1);
+  const importData = data => {
+    if (!OS.isValid(data)) return ui.toast('That is not a Life OS backup.');
+    OS.confirm('Replace current data with this backup?', () => { OS.backup(); OS.replace(data); });
+  };
+
+  Object.assign(OS.actions, {
+    pickDay: el => { selected = el.dataset.day; },
+    month: el => { const d = date.parse(month + '-01'); d.setMonth(d.getMonth() + +el.dataset.dir); month = date.iso(d).slice(0, 7); },
+    event: f => { S().events.push({ id: OS.uid(), title: f.title.trim(), date: f.date, kind: f.kind }); selected = f.date; month = f.date.slice(0, 7); },
+    plan: (f, el) => { S().plan.push({ id: OS.uid(), date: el.dataset.day, text: f.text.trim() }); },
+    block: f => { S().schedule.push({ id: OS.uid(), time: f.time, text: f.text.trim() }); },
+    starter: () => { S().schedule = STARTER.map(([time, text]) => ({ id: OS.uid(), time, text })); },
+    mode: el => { mode = el.dataset.mode; minutes = MODES[mode]; },
+    minutes: el => { minutes = Math.min(240, Math.max(1, Math.round(+el.value) || 25)); },
+    cat: el => { cat = el.value; },
+    start: () => { try { audio ||= new AudioContext(); } catch {} S().timer = { mode, min: minutes, cat, end: Date.now() + minutes * 60000 }; if (mode === 'Deep Work') document.body.classList.add('deep'); },
+    pause: () => { S().timer.paused = left(); },
+    resume: () => { const x = S().timer; x.end = Date.now() + x.paused * 1000; delete x.paused; },
+    stop: () => { const x = S().timer; finish((x.min * 60 - left()) / 60); },
+    discard: () => { S().timer = null; document.body.classList.remove('deep'); },
+    deep: () => { document.body.classList.toggle('deep'); },
+    journalDay: el => { jday = el.value || date.today(); },
+    openEntry: el => { jday = el.dataset.day; scrollTo(0, 0); },
+    journal: f => {
+      if (![f.reflection, f.learned, f.mistakes, f.plan].some(v => v.trim())) return ui.toast('Write something first.');
+      S().journal[jday] = { ...f, mood: +f.mood }; ui.toast('Journal saved.');
+    },
+    profile: el => {
+      const k = el.dataset.key, v = k === 'country' ? el.value.trim().toUpperCase().slice(0, 2) : el.value.trim().slice(0, 40);
+      OS.cloud.profile[k] = v; OS.cloud.admin.update(OS.cloud.user.uid, { [k]: v }).catch(() => ui.toast('Could not sync. Your changes are saved on this device.'));
+    },
+    setting: el => { const k = el.dataset.key; S().settings[k] = k === 'threshold' ? Math.min(100, Math.max(1, +el.value || 70)) : el.value; },
+    notifications: async () => {
+      S().settings.notify = !S().settings.notify;
+      if (S().settings.notify) {
+        try { if (await Notification.requestPermission() !== 'granted') ui.toast('System pop-ups are blocked here. In-app reminders are on.'); }
+        catch { ui.toast('In-app reminders are on.'); }
+      }
+      OS.save(); OS.render(true);
+    },
+    export: async () => {
+      const name = `life-os-${date.today()}.json`;
+      try {
+        if (downloads) await downloads.save({ filename: name, data: exportText() });
+        else if (inClaude) ui.toast('Downloads are not available in this view. Use "Copy as text".');
+        else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], { type: 'application/json' })); a.download = name; a.click(); }
+      } catch { ui.toast('Export was cancelled or failed.'); }
+    },
+    copy: async () => {
+      try { await navigator.clipboard.writeText(exportText()); ui.toast('Copied. Paste it into a .json file.'); }
+      catch { ui.modal(`<h2>Select all and copy</h2><textarea style="min-height:240px" readonly>${esc(exportText())}</textarea>`); }
+    },
+    importFile: el => { const file = el.files[0]; if (file) file.text().then(x => importData(JSON.parse(x))).catch(() => ui.toast('Could not read that file.')); },
+    backupNow: () => { ui.toast(OS.backup() ? 'Backup saved.' : OS.demo ? 'Exit demo mode first.' : 'Could not save a backup.'); },
+    restore: el => { const b = OS.backups().find(x => x.at === el.dataset.at); if (b) importData(b.data); },
+    demoOn: () => { OS.startDemo(); location.hash = 'dashboard'; },
+    demoOff: () => { OS.endDemo(); },
+    reset: () => OS.confirm('Erase all current data?', () => OS.reset())
+  });
+})();
+</script>
+<script>
+/* Admin panel: one menu item with tabs. Every value from users is escaped or coerced. */
+(() => {
+  const { ui, date } = OS;
+  const { esc, head, card, stat, bar, btn, list, form, chart } = ui;
+  const TABS = ['Overview', 'Users', 'Analytics', 'Leaderboard', 'App settings'];
+  let tab = 'Overview', data = null, loading = false, error = '', query = '';
+  const n = v => Number(v) || 0;
+  const when = t => t ? new Date(n(t)).toLocaleString(OS.locale()) : '–';
+  const countryName = c => { if (!/^[A-Z]{2}$/.test(c || '')) return 'Unknown'; try { return new Intl.DisplayNames([OS.locale()], { type: 'region' }).of(c); } catch { return c; } };
+  const avatar = u => /^https:\/\//.test(u.avatar || '') ? `<img src="${esc(u.avatar)}" alt="" width="34" height="34" referrerpolicy="no-referrer" style="border-radius:50%">` : `<span class="chip">${esc(String(u.name || '?')[0])}</span>`;
+  const online = u => Date.now() - n(u.lastSeen) < 36e4;
+  const status = u => u.status === 'suspended' && n(u.suspendedUntil) < Date.now() ? 'active' : u.status;
+  const label = s => ({ active: 'Active', banned: 'Banned', suspended: 'Suspended' }[s] || 'Active');
+  const since = (u, days) => (u.activeDays || []).some(d => d >= date.add(date.today(), 1 - days));
+  const bars = rows => rows.length ? rows.map(([name, v]) => `<div style="margin-bottom:8px"><div class="row between small"><span>${name}</span><span>${v}</span></div>${bar(v / Math.max(1, rows[0][1]) * 100)}</div>`).join('') : '<div class="empty">No data yet.</div>';
+  const top = obj => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+  async function refresh() {
+    loading = true; error = '';
+    try { data = await OS.cloud.admin.load(); } catch (e) { error = e.message; }
+    loading = false; OS.render(true);
+  }
+
+  function overview(U) {
+    const now = Date.now(), fresh = U.filter(u => now - n(u.createdAt) < 7 * 864e5).length, days = date.lastDays(14);
+    const countries = U.reduce((a, u) => { const c = countryName(u.country); a[c] = (a[c] || 0) + 1; return a; }, Object.create(null));
+    const revenue = data.revenue.reduce((s, x) => s + n(x.amount), 0);
+    return `<div class="grid g4">${stat('Total users', U.length)}${stat('Online now', U.filter(online).length)}${stat('New today', U.filter(u => date.iso(new Date(n(u.createdAt))) === date.today()).length)}${stat('Weekly growth', `+${Math.round(fresh / Math.max(1, U.length - fresh) * 100)}%`)}
+      ${stat('Revenue', revenue.toLocaleString())}${stat('Premium users', U.filter(u => u.plan === 'premium').length)}${stat('Errors', data.errors.length)}${stat('Notifications sent', n(OS.cloud.app.sent))}</div>
+    <div class="grid g2">${card('Sign-ups, 14 days', chart({ type: 'bar', labels: days.map(OS.short), series: [{ name: 'Users', color: 'var(--gold)', data: days.map(d => U.filter(u => date.iso(new Date(n(u.createdAt))) === d).length) }] }))}
+    ${card('Users by country', bars(top(countries).map(([k, v]) => [esc(k), v])))}
+    ${card('Send a notification', `<p class="small mb">Everyone sees it at the top of the app.</p>${form('announce', [['text', 'Message']], 'Send')}`)}
+    ${card('Recorded revenue', `<p class="small mb">Payments are not connected. Add money you received by hand.</p>${form('revenue', [['note', 'Note'], ['amount', 'Amount', 'number']])}${list([...data.revenue].reverse(), x => `<span class="grow">${esc(x.note)}</span><b>${n(x.amount).toLocaleString()}</b>${btn('×', 'revenueDelete', `data-id="${esc(x.id)}" aria-label="Delete"`, 'icon sm')}`, 'No revenue recorded.')}`)}
+    ${card('Latest errors', list(data.errors.slice(0, 20), e => `<span class="grow" data-raw>${esc(e.msg)}</span><span class="small">${when(e.at)}</span>`, 'No errors recorded.'))}</div>`;
+  }
+
+  const userRows = () => {
+    const q = query.toLowerCase();
+    return list(data.users.filter(u => !q || `${u.name} ${u.email} ${u.username}`.toLowerCase().includes(q)), u => `${avatar(u)}<div class="grow" data-raw><b>${esc(u.name)}</b><div class="small">${esc(u.email)}</div></div><span class="chip">${u.plan === 'premium' ? 'Premium' : 'Free'}</span><span class="chip">${label(status(u))}</span>${btn('Manage', 'userOpen', `data-id="${esc(u.id)}"`, 'sm')}`, 'No users found.');
+  };
+  const users = () => card('User management', `<input type="search" value="${esc(query)}" placeholder="Search by name or email" data-input="userSearch" aria-label="Search by name or email" class="mb"><div id="userRows">${userRows()}</div>`);
+
+  function userModal(u) {
+    const row = (k, v, raw = true) => `<tr><th>${k}</th><td ${raw ? 'data-raw' : ''}>${v}</td></tr>`;
+    const act = (text, action, extra = '') => btn(text, action, `data-id="${esc(u.id)}" ${extra}`, 'sm');
+    const s = status(u);
+    ui.modal(`<div class="row mb">${avatar(u)}<div class="grow" data-raw><h2 style="margin:0">${esc(u.name)}</h2><div class="small">@${esc(u.username)}</div></div></div>
+    <table>${row('ID', esc(u.id))}${row('Email', esc(u.email))}${row('Country', esc(countryName(u.country)))}${row('Language', esc(u.lang))}${row('Device', esc(u.device), false)}${row('Browser', esc(u.browser))}${row('Last seen', when(u.lastSeen))}${row('Created', when(u.createdAt))}${row('Plan', u.plan === 'premium' ? 'Premium' : 'Free', false)}${row('Status', label(s), false)}${row('XP', n(u.xp))}${row('XP bonus', n(u.xpBonus))}${row('Streak', n(u.streak))}${row('Study hours', n(u.studyHours))}${row('Visits', n(u.sessions))}${row('Minutes in app', Math.round(n(u.totalSec) / 60))}</table>
+    <h2 style="margin-top:14px">Analytics</h2>${bars((u.habitStats || []).map(h => [esc(h.n), n(h.d)]).sort((a, b) => b[1] - a[1]))}
+    <h2 style="margin-top:14px">Edit</h2>${form('userEdit', [['name', 'Name', 'text', '', u.name], ['username', 'Username', 'text', '', u.username], ['country', 'Country code', 'text', 'UZ', u.country]], 'Save', `data-id="${esc(u.id)}"`)}
+    ${form('userXp', [['xp', 'XP (use minus to remove)', 'text', '100']], 'Apply', `data-id="${esc(u.id)}"`)}
+    <div class="row">${act(u.plan === 'premium' ? 'Remove premium' : 'Give premium', 'userPremium')}${s === 'banned' ? act('Unban', 'userStatus', 'data-to="active"') : act('Ban', 'userStatus', 'data-to="banned"')}${s === 'suspended' ? act('Unsuspend', 'userStatus', 'data-to="active"') : act('Suspend 7 days', 'userStatus', 'data-to="suspended"')}${act('Reset data', 'userReset')}${act('Delete user', 'userDelete')}</div>`);
+  }
+
+  function analytics(U) {
+    const now = Date.now(), sessions = U.reduce((s, u) => s + n(u.sessions), 0), secs = U.reduce((s, u) => s + n(u.totalSec), 0);
+    const pages = Object.create(null), done = Object.create(null), missed = Object.create(null);
+    U.forEach(u => {
+      Object.entries(u.pageViews || {}).forEach(([k, v]) => pages[k] = (pages[k] || 0) + n(v));
+      (u.habitStats || []).forEach(h => { done[h.n] = (done[h.n] || 0) + n(h.d); missed[h.n] = (missed[h.n] || 0) + Math.max(0, n(h.p) - n(h.d)); });
+    });
+    const share = (age, test) => { const c = U.filter(u => now - n(u.createdAt) > age * 864e5); return c.length ? Math.round(c.filter(test).length / c.length * 100) + '%' : '–'; };
+    const named = o => top(o).map(([k, v]) => [esc(k), v]);
+    return `<div class="grid g3">${stat('Daily active users', U.filter(u => since(u, 1)).length)}${stat('Weekly active users', U.filter(u => since(u, 7)).length)}${stat('Monthly active users', U.filter(u => since(u, 30)).length)}
+      ${stat('Average session', sessions ? Math.round(secs / sessions / 60) + ' min' : '–')}${stat('Retention', share(7, u => now - n(u.lastSeen) < 7 * 864e5), 'joined over 7 days ago, still active this week')}${stat('Churn rate', share(14, u => now - n(u.lastSeen) > 14 * 864e5), 'joined over 14 days ago, gone for 14 days')}</div>
+    <div class="grid g3">${card('Most popular pages', bars(top(pages).map(([k, v]) => [`<span>${esc(k[0].toUpperCase() + k.slice(1))}</span>`, v])))}${card('Most completed habits', bars(named(done)))}${card('Most skipped habits', bars(named(missed)))}</div>`;
+  }
+
+  function leaderboard(U) {
+    const board = (title, key, unit) => card(title, list([...U].filter(u => status(u) !== 'banned').sort((a, b) => n(b[key]) - n(a[key])).slice(0, 10).map((u, i) => ({ ...u, rank: i })), u => `<b>${['🥇', '🥈', '🥉'][u.rank] || u.rank + 1}</b>${avatar(u)}<span class="grow" data-raw>${esc(u.name)}</span><b class="gold">${n(u[key]).toLocaleString()}${unit}</b>`, 'No users yet.'));
+    return `<div class="grid g3">${board('Top XP', 'xp', '')}${board('Top streak', 'streak', '')}${board('Top study hours', 'studyHours', ' h')}</div>`;
+  }
+
+  function settings() {
+    const a = OS.cloud.app, langs = a.languages || ['uz', 'ru', 'en'];
+    return card('App settings', `<form data-form="appSave" class="form"><label>Website name<input name="name" value="${esc(a.name || '2027 Life OS')}" maxlength="40"></label><label>Logo (emoji or https link)<input name="logo" value="${esc(a.logo || '')}"></label>
+      <label>Default theme<select name="defaultTheme"><option value="dark">Dark mode</option><option value="light" ${a.defaultTheme === 'light' ? 'selected' : ''}>Light mode</option></select></label>
+      <label>Maintenance mode<select name="maintenance"><option value="">Off</option><option value="1" ${a.maintenance ? 'selected' : ''}>On</option></select></label>
+      <div class="wide row"><span>Languages</span>${[['uz', 'O\'zbekcha'], ['ru', 'Русский'], ['en', 'English']].map(([k, v]) => `<label class="row" data-raw><input type="checkbox" name="lang_${k}" style="width:auto" ${langs.includes(k) ? 'checked' : ''}>${v}</label>`).join('')}</div>
+      <button class="btn primary">Save</button></form>`);
+  }
+
+  OS.pages.admin = () => {
+    const header = head('Admin', '', btn('Refresh', 'adminRefresh'))
+      + `<div class="row mb">${TABS.map(x => btn(x, 'adminTab', `data-tab="${x}"`, x === tab ? 'on' : '')).join('')}</div>`;
+    if (error) return header + `<div class="empty">Could not load. Check the Firestore rules and your admin email.<div class="small" data-raw>${esc(error)}</div></div>`;
+    if (!data) { if (!loading) refresh(); return header + '<div class="empty">Loading…</div>'; }
+    const view = { Overview: overview, Users: users, Analytics: analytics, Leaderboard: leaderboard, 'App settings': settings }[tab];
+    return header + view(data.users);
+  };
+
+  // Run an admin change, reload the data, then reopen the user if one was open.
+  const change = async (fn, uid) => {
+    try { await fn(); data = await OS.cloud.admin.load(); ui.toast('Saved.'); } catch (e) { ui.toast('Failed: ' + e.message); }
+    OS.render(true);
+    const u = uid && data.users.find(x => x.id === uid);
+    if (u) userModal(u); else ui.modal('');
+  };
+  const user = id => data.users.find(u => u.id === id);
+  const api = () => OS.cloud.admin;
+  Object.assign(OS.actions, {
+    adminTab: el => { tab = el.dataset.tab; },
+    adminRefresh: () => { data = null; },
+    userSearch: el => { query = el.value; document.getElementById('userRows').innerHTML = userRows(); return false; },
+    userOpen: el => { userModal(user(el.dataset.id)); return false; },
+    userEdit: (f, el) => { const id = el.dataset.id, name = f.name.trim().slice(0, 60); change(() => api().update(id, { name, forceName: name, username: f.username.trim().slice(0, 40), country: f.country.trim().toUpperCase().slice(0, 2) }), id); return false; },
+    userXp: (f, el) => { const id = el.dataset.id, v = Math.round(Number(f.xp)); if (!v) ui.toast('Enter a number.'); else change(() => api().update(id, { xpBonus: n(user(id).xpBonus) + v, xp: Math.max(0, n(user(id).xp) + v) }), id); return false; },
+    userPremium: el => { const id = el.dataset.id; change(() => api().update(id, { plan: user(id).plan === 'premium' ? 'free' : 'premium' }), id); return false; },
+    userStatus: el => {
+      const id = el.dataset.id, to = el.dataset.to;
+      if (id === OS.cloud.user.uid) { ui.toast('You cannot block yourself.'); return false; }
+      change(() => api().update(id, { status: to, suspendedUntil: to === 'suspended' ? Date.now() + 7 * 864e5 : 0 }), id); return false;
+    },
+    userReset: el => { const id = el.dataset.id; OS.confirm('Erase this user\'s habits and records?', () => change(() => api().resetData(id))); return false; },
+    userDelete: el => {
+      const id = el.dataset.id;
+      if (id === OS.cloud.user.uid) ui.toast('You cannot delete yourself.'); else OS.confirm('Delete this user and their data?', () => change(() => api().remove(id)));
+      return false;
+    },
+    announce: f => { const text = f.text.trim().slice(0, 300); if (text) change(() => api().saveApp({ announcement: { id: OS.uid(), text }, sent: n(OS.cloud.app.sent) + 1 })); return false; },
+    revenue: f => { if (n(f.amount) > 0) change(() => api().saveRevenue([...data.revenue, { id: OS.uid(), note: f.note.trim(), amount: n(f.amount) }])); return false; },
+    revenueDelete: el => { change(() => api().saveRevenue(data.revenue.filter(x => x.id !== el.dataset.id))); return false; },
+    appSave: f => {
+      const languages = ['uz', 'ru', 'en'].filter(k => f['lang_' + k]);
+      if (!languages.length) ui.toast('Keep at least one language.');
+      else change(() => api().saveApp({ name: f.name.trim() || '2027 Life OS', logo: f.logo.trim(), defaultTheme: f.defaultTheme, maintenance: !!f.maintenance, languages }));
+      return false;
+    }
+  });
+})();
+</script>
+<script>
+/* Router, events, clock, reminders, achievement unlocks. */
+(() => {
+  const { ui, date } = OS;
+  const { icon, t, btn, esc } = ui;
+  // To add a section: create OS.pages.<id> and add it here.
+  const NAV = [['dashboard','Dashboard'],['habits','Habits'],['goals','Goals'],['ielts','IELTS'],['workout','Workout'],['reading','Reading'],['finance','Finance'],['calendar','Calendar'],['statistics','Statistics'],['achievements','Achievements'],['focus','Focus'],['journal','Journal'],['settings','Settings'],['admin','Admin']];
+  const nav = () => NAV.filter(n => n[0] !== 'admin' || OS.cloud.isAdmin);
+  OS.languages = () => [['uz', 'O\'zbekcha'], ['ru', 'Русский'], ['en', 'English']].filter(l => (OS.cloud.app.languages || ['uz', 'ru', 'en']).includes(l[0]));
+  const brand = () => {
+    const a = OS.cloud.app, logo = a.logo || '';
+    return `<span class="gold">${/^https:\/\//.test(logo) ? `<img src="${esc(logo)}" alt="" width="24" height="24">` : logo ? esc(logo.slice(0, 4)) : icon('flame', 22)}</span><b data-raw>${esc(a.name || '2027 Life OS')}</b>`;
+  };
+  const switches = () => {
+    const lang = OS.gate ? OS.pref.lang : OS.state.settings.lang, theme = OS.gate ? OS.pref.theme : OS.state.settings.theme;
+    return `<div class="row" style="margin:14px 8px;justify-content:center" data-raw>${OS.languages().map(([k]) => btn(k.toUpperCase(), 'setLang', `data-lang="${k}"`, 'sm' + (k === lang ? ' on' : ''))).join('')}${btn(theme === 'dark' ? '☀️' : '🌙', 'setTheme', 'aria-label="Theme"', 'sm')}</div>`;
+  };
+  const GATES = {
+    loading: ['Loading…', ''], login: ['Sign in to start', 'Your habits, goals and journal are saved to your own private profile. The app admin can see your name, email, country and progress numbers, including habit names. Journal, notes and money stay visible only to you.'],
+    banned: ['Your account is blocked', 'Contact the admin if you think this is a mistake.'], suspended: ['Your account is suspended', ''], maintenance: ['We are updating the app', 'Please come back a little later.'], error: ['Something went wrong', 'Check your internet connection and try again.']
+  };
+  function renderGate() {
+    const { kind, extra } = OS.gate, [title, text] = GATES[kind];
+    $('gate').innerHTML = `<div class="card center"><div class="brand" style="justify-content:center">${brand()}</div><h2>${title}</h2><p class="small mb">${text}</p>${extra ? `<p class="small mb" data-raw>${esc(extra)}</p>` : ''}
+      ${kind === 'login' ? btn('Continue with Google', 'signin', '', 'primary') : kind === 'error' ? btn('Try again', 'reload', '', 'primary') : kind === 'loading' ? '' : btn('Sign out', 'signout')}${switches()}</div>`;
+  }
+  const TABS = ['dashboard', 'habits', 'focus', 'statistics'];
+  const $ = id => document.getElementById(id);
+  let pending = null;
+  const tr = s => window.LifeI18n.translate(s, document.documentElement.lang);
+
+  const link = ([id, label], s = 18) => `<a class="nav ${OS.route === id ? 'on' : ''}" href="#${id}" data-nav="${id}">${icon(id, s)}<span>${t(label)}</span></a>`;
+
+  function unlocks() {
+    const fresh = OS.achievements().filter(a => a.got && !OS.state.seen.includes(a.id));
+    if (!fresh.length) return;
+    fresh.forEach(a => OS.state.seen.push(a.id));
+    fresh.slice(-3).forEach(a => ui.toast(`${tr('Unlocked')}: ${tr(OS.TIERS[a.tier][0])} · ${tr(a.label)} ${a.goal}`));
+    OS.save();
+  }
+
+  OS.render = (keep = false) => {
+    const view = $('view'), y = scrollY;
+    const settings = OS.gate ? OS.pref : OS.state.settings;
+    document.documentElement.dataset.theme = settings.theme;
+    document.documentElement.lang = settings.lang;
+    document.title = OS.cloud.app.name || '2027 Life OS';
+    document.body.classList.toggle('gated', !!OS.gate);
+    if (OS.gate) return renderGate();
+    $('gate').innerHTML = '';
+    // Keep keyboard focus on the same control after a re-render.
+    const a = document.activeElement, sel = a && view.contains(a) && a.dataset && Object.keys(a.dataset).length
+      ? a.tagName + Object.entries(a.dataset).map(([k, v]) => `[data-${k}="${CSS.escape(v)}"]`).join('') : null;
+    $('sidebar').innerHTML = `<div class="brand">${brand()}</div>${nav().map(n => link(n)).join('')}${switches()}`;
+    $('tabbar').innerHTML = NAV.filter(n => TABS.includes(n[0])).map(n => link(n, 20)).join('') + `<button type="button" data-action="menu">${icon('more', 20)}<span>${t('More')}</span></button>`;
+    const note = OS.cloud.app.announcement;
+    $('banner').innerHTML = note && note.id !== OS.state.seenNote ? `<div class="card mb row between"><span class="grow" data-raw>📢 ${esc(note.text)}</span>${btn('OK', 'noteSeen', '', 'sm')}</div>` : OS.demo ? `<div class="card mb row between"><b class="gold">Demo mode: sample data, not yours</b>${btn('Exit demo', 'demoOff', '', 'sm')}</div>` : '';
+    ui.resetCharts();
+    view.classList.toggle('still', keep);
+    if (OS.route === 'admin' && !OS.cloud.isAdmin) OS.route = 'dashboard';
+    view.innerHTML = OS.pages[OS.route]();
+    ui.drawCharts();
+    if (sel) view.querySelector(sel)?.focus({ preventScroll: true });
+    scrollTo(0, keep ? y : 0);
+    unlocks();
+  };
+
+  const route = () => {
+    const id = location.hash.slice(1);
+    OS.route = NAV.some(n => n[0] === id) ? id : 'dashboard';
+    OS.cloud.view?.(OS.route);
+    $('sidebar').classList.remove('open');
+    document.body.classList.remove('deep');
+    OS.render();
+  };
+
+  OS.confirm = (message, yes) => {
+    pending = yes;
+    ui.modal(`<h2>${esc(message)}</h2>${btn('Yes, continue', 'yes', '', 'primary')}`);
+  };
+  Object.assign(OS.actions, {
+    signin: () => { OS.cloud.signIn(); return false; },
+    signout: () => { OS.cloud.signOut(); return false; },
+    reload: () => { location.reload(); return false; },
+    setLang: el => { OS.setPref({ lang: el.dataset.lang }); if (!OS.gate) OS.state.settings.lang = el.dataset.lang; },
+    setTheme: () => { const next = (OS.gate ? OS.pref.theme : OS.state.settings.theme) === 'dark' ? 'light' : 'dark'; OS.setPref({ theme: next }); if (!OS.gate) OS.state.settings.theme = next; },
+    noteSeen: () => { OS.state.seenNote = OS.cloud.app.announcement.id; },
+    menu: () => { $('sidebar').classList.toggle('open'); return false; },
+    close: () => { ui.modal(''); return false; },
+    yes: () => { ui.modal(''); pending?.(); pending = null; },
+    remove: el => {
+      const [a, b] = el.dataset.list.split('.'), box = b ? OS.state[a] : OS.state, key = b || a;
+      const drop = () => { box[key] = box[key].filter(x => x.id !== el.dataset.id); };
+      if (a === 'goals' || a === 'books') return OS.confirm('Delete this item?', drop);
+      drop();
+    }
+  });
+
+  const run = async (name, ...args) => {
+    if ((await OS.actions[name]?.(...args)) === false) return;
+    if (!OS.gate) OS.save();
+    OS.render(true);
+  };
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (el) run(el.dataset.action, el);
+  });
+  document.addEventListener('input', e => {
+    const el = e.target.closest('[data-input]');
+    if (el) OS.actions[el.dataset.input](el);
+  });
+  document.addEventListener('change', e => {
+    const el = e.target.closest('[data-change]');
+    if (!el) return;
+    if (el.dataset.change === 'importFile') return OS.actions.importFile(el);
+    // Text fields save without redrawing, so tapping the next field is not interrupted.
+    if (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && el.type === 'text')) { OS.actions[el.dataset.change](el); return OS.save(); }
+    run(el.dataset.change, el);
+  });
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(f));
+    const first = Object.values(data)[0];
+    if (f.querySelector('[required]') && !String(first).trim()) return;
+    run(f.dataset.form, data, f);
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { ui.modal(''); $('sidebar').classList.remove('open'); document.body.classList.remove('deep'); } });
+
+  /* ---------- reminders and clock ---------- */
+  OS.notify = text => {
+    if (!OS.state.settings.notify) return;
+    ui.toast(text);
+    try { if (Notification.permission === 'granted') new Notification('2027 Life OS', { body: text }); } catch {}
+  };
+  const reminded = new Set();
+  let day = date.today();
+  setInterval(() => {
+    const now = new Date(), hm = now.toTimeString().slice(0, 5), today = date.today();
+    const clock = $('clock'); if (clock) clock.textContent = now.toLocaleTimeString('en-GB');
+    OS.state.habits.forEach(h => {
+      const key = today + h.id + h.reminder;
+      if (h.reminder === hm && !reminded.has(key) && !OS.state.log[today]?.[h.id]) { reminded.add(key); OS.notify(tr('Reminder') + ': ' + tr(h.name)); }
+    });
+    if (OS.tickTimer()) { OS.save(); OS.render(true); }
+    if (today !== day) { day = today; OS.render(true); }
+  }, 1000);
+
+  let width = innerWidth, timer;
+  addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; clearTimeout(timer); timer = setTimeout(ui.drawCharts, 150); });
+  addEventListener('hashchange', () => { ui.modal(''); route(); });
+  if (OS.cloud.enabled) OS.gate = { kind: 'loading' };
+  route();
+  OS.cloud.start?.();
+})();
+</script>
+</body>
+</html>
